@@ -1,4 +1,26 @@
-# Current checkpoint — notes3 complete / 0.4.0 preview published
+# Current checkpoint — notes4 stopping point / review follow-up remains
+
+Updated 2026-10-27. User requested a stopping point, then asked to verify the interrupted run and resume to that stopping point. All six Notes4 feature areas have an implementation, but review follow-up and release verification remain. Do not publish or describe 0.5.0 as finished yet. Preserve notes4.txt and the user's data/installation.
+
+Last verified completed steps:
+- build.ps1 completed: 60 checks passed, 0 failed, zero warnings/errors. Log: artifacts/notes4-build.log. Tests include whole-card 65/64/50/25% proportional bounds, list descriptions, toolbar alignment/narrow wrap, joint pop-out time/play scale, native move-hook messages, settled moves outside drag, independent memory policies, Settings Apply, old-window close and pre-save flush.
+- build-installer.ps1 completed successfully. Portable folder/ZIP under artifacts/release; DLL version 0.5.0.0. Candidate installer: artifacts/installer/Tommys-Time-Tracking-Tables-Setup-0.5.0.exe, 49,407,720 bytes. SHA256 DFBCD866F7EE81D9082DF4D9444568AD8A84D10410C5C7CA787FD8D28FF5A1C9; adjacent checksum verified against the file. Package log: artifacts/notes4-package.log. No final portable launch/close or install/uninstall smoke test yet.
+- Claude read-only code reviews completed: artifacts/claude-reviews/20261027-193236-735/review.md and artifacts/claude-reviews/20261027-193922-192/review.md. Planning review: 20261027-191726-559. No Claude actions/editing enabled.
+- First review's capture-outside-native-drag gap was addressed with settled bounds events, suppression for automatic correction, and shared event ordering. Non-fit pop-out font size, shared-memory wording, measured toolbar wrap and partial separator handling were addressed. Subsequent checks and package build passed.
+- Renders inspected: artifacts/tests/notes4-main.png, notes4-popout-large.png, notes4-popout-wide.png, notes4-list-description.png, notes4-grid-25.png. Additional threshold/narrow renders in the same directory.
+
+Next work, in order:
+1. Investigate second review's medium hypothesis: PopoutSession.Suppress cancels pending Background capture and rebaselines observed bounds. A user resize crossing wide/tall or compact thresholds could be discarded when TimerCard updates native minimums. Add a meaningful threshold-crossing native-hook resize regression (e.g. 900x180 then 300x180, verify saved final normal bounds). If reproduced, flush pending user geometry before suppression and ensure genuine changes during suppression are retained. Recheck shared per-component ordering and suppression of automatic bounds corrections. Do not claim this finding is already fixed.
+2. Replace exact live-window DIP equality assertions in Feedback4Checks with tolerances for fractional DPI. Keep pure policy assertions exact. Confirm saved first-open behavior in help/README: agreed plan intentionally initializes a previously empty memory from the first stable opening, so reopening retains that size even if the default slider later changes. No new user decision is required; document the agreed behavior.
+3. Run relevant checks after any fix, get a narrow Claude read-only review, and rebuild the candidate package if source changes. Do not reuse this installer's hash after rebuilding. Complete isolated portable launch/respond/clean-close smoke; decide whether isolated install/uninstall is safe without touching an existing installation. Physical pointer/snap, mixed DPI/multi-monitor, physical audio and clean Windows11 remain manual limitations; host is Windows10 22H2. Injected native messages are not real pointer testing.
+4. Only after review/validation: sync source to GitHub without force-push, verify Windows CI, publish v0.5.0-preview installer/checksum, verify uploaded digests and capture release proof. None of these GitHub mutations happened in this pass. Existing published release remains v0.4.0-preview. README/version updates are prepared for the unpublished candidate.
+
+Implementation references: FEEDBACK4-IMPLEMENTATION-PLAN.md; TimerCardPresenter/TimerSizing for logical vs display scaling, TimerCard for readout/metadata/return actions, PopoutPlacementPolicy/PopoutSession for geometry, MainWindow toolbar/Settings/save paths. Cross-version compatibility work remains excluded. Whole list width shrinks below65% intentionally per the agreed Notes4 plan; hidden status/controls retain minimal style behavior with context-menu access. These two first-review suggestions were intentional non-changes.
+
+Remote main was read as 768765d342a02e1372417d5bd46f8f10e58c1315 during this pass; fetch fresh before any later update. Local and remote histories differ; preserve both. No release/browser form was submitted. Test/review processes have completed. Changes are saved in a local checkpoint commit; use git log/status to identify it. Do not restart the implementation from scratch.
+
+---
+# Historical checkpoint — notes3 complete / 0.4.0 preview published
 
 Updated 2026-10-27. All notes3 work and the user's zero-margin refinement are implemented, tested, reviewed and published. Await user feedback; no required work remains.
 
