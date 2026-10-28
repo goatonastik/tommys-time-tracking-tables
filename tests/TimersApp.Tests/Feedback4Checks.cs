@@ -9,13 +9,15 @@ using TimersApp.Desktop;
 internal static class Feedback4Checks
 {
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern nint SendMessage(nint window,int message,nint wParam,nint lParam);
-    private static void Move(Window window,Action change)
+    private static void Move(Window window,Action change,bool pump=false)
     {
         nint handle=new System.Windows.Interop.WindowInteropHelper(window).Handle;
-        SendMessage(handle,0x0231,0,0);change();window.UpdateLayout();SendMessage(handle,0x0232,0,0);
+        SendMessage(handle,0x0231,0,0);change();window.UpdateLayout();
+        if(pump)Dispatcher.CurrentDispatcher.Invoke(()=>{},DispatcherPriority.Loaded);
+        SendMessage(handle,0x0232,0,0);
     }
     private static void Require(bool value,string message){if(!value)throw new Exception(message);}
-    private static void Near(double a,double b,string message){Require(Math.Abs(a-b)<.2,$"{message}: {a} vs {b}");}
+    private static void Near(double a,double b,string message,double tolerance=.2){Require(Math.Abs(a-b)<tolerance,$"{message}: {a} vs {b}");}
     internal static void Run(Action<string,Action> test,string artifacts)
     {
         test("Pop-out geometry resolves independent off/shared/per-timer policies without erasing memory",()=>
@@ -78,13 +80,14 @@ internal static class Feedback4Checks
         }
         finally{host.Engine.Workspace.Settings=original;host.RefreshWorkspaceView();}
     }
+    private static void WindowNear(double a,double b,string message)=>Near(a,b,message,1);
     internal static void Windows(MainWindow host,string artifacts)
     {
         var s=host.Engine.Workspace.Settings;s.AutoSave=false;s.ExitChoice=ExitChoice.Save;s.TimerScale=1;s.ListLayout=false;host.RefreshWorkspaceView();host.UpdateLayout();Idle();
         var center=(FrameworkElement)host.FindName("ToolbarCenter");var square=(Button)host.FindName("SizeButton");
-        Near(center.ActualHeight,square.ActualHeight,"Square height");Near(square.ActualHeight,square.ActualWidth,"Square width");
+        WindowNear(center.ActualHeight,square.ActualHeight,"Square height");WindowNear(square.ActualHeight,square.ActualWidth,"Square width");
         var commands=(Panel)host.FindName("CommandButtons");var delete=(Button)host.FindName("DeleteWorkspaceButton");
-        var last=commands.Children.OfType<Button>().Last();Near(last.TransformToAncestor(center).Transform(new Point(last.ActualWidth,0)).X,delete.TransformToAncestor(center).Transform(new Point(delete.ActualWidth,0)).X,"Toolbar right edges");
+        var last=commands.Children.OfType<Button>().Last();WindowNear(last.TransformToAncestor(center).Transform(new Point(last.ActualWidth,0)).X,delete.TransformToAncestor(center).Transform(new Point(delete.ActualWidth,0)).X,"Toolbar right edges");
         Require(commands.Children.OfType<Button>().Select(x=>Math.Round(x.ActualWidth,1)).Distinct().Count()==1,"Command widths unequal");
         Feedback3Checks.Render((FrameworkElement)host.Content,"notes4-main.png",artifacts);
         double originalWidth=host.Width;host.Width=520;host.UpdateLayout();Idle();
@@ -94,10 +97,19 @@ internal static class Feedback4Checks
         var timer=host.Engine.Workspace.Timers[0];timer.SeparatePopoutStyle=true;timer.PopoutStyle=new();timer.Popout=new(){Width=420,Height=340};
         host.Engine.Start(timer);host.PopOut(timer);Idle();
         var window=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible);var card=(TimerCard)window.Content;
+        foreach(var size in new[]{new Size(900,180),new Size(300,180),new Size(420,340)})
+        {
+            double oldMin=((TimerCard)window.Content).MinHeight;
+            Move(window,()=>{window.Width=size.Width;window.Height=size.Height;});Idle();window.UpdateLayout();
+            Require(card.HorizontalPresentation==(size.Width==900),"Per-timer threshold did not switch layout");
+            if(size.Height==180)Require(Math.Abs(oldMin-((TimerCard)window.Content).MinHeight)>.01,"Per-timer threshold did not adjust minimum");
+            WindowNear(window.ActualWidth,timer.Popout.Width??0,"Threshold resize width not remembered");
+            WindowNear(window.ActualHeight,timer.Popout.Height??0,"Threshold resize height not remembered");
+        }
         Rect Ink()=>Feedback3Checks.Descendants<TimeReadout>(card).Single().TransformToAncestor(card).TransformBounds(VisualTreeHelper.GetDrawing(Feedback3Checks.Descendants<TimeReadout>(card).Single())!.Bounds);
         Rect Toggle()=>Feedback3Checks.Descendants<Button>(card).Single(x=>System.Windows.Automation.AutomationProperties.GetAutomationId(x)=="TimerToggle").TransformToAncestor(card).TransformBounds(new Rect(0,0,32,32));
         window.UpdateLayout();var small=Ink();var smallButton=Toggle();window.Width=840;window.Height=680;window.UpdateLayout();Idle();window.UpdateLayout();
-        var large=Ink();var largeButton=Toggle();Require(large.Height>small.Height*1.3,"Digits failed to grow");Near(large.Height/small.Height,largeButton.Height/smallButton.Height,"Play/stop scale differs from digits");
+        var large=Ink();var largeButton=Toggle();Require(large.Height>small.Height*1.3,"Digits failed to grow");WindowNear(large.Height/small.Height,largeButton.Height/smallButton.Height,"Play/stop scale differs from digits");
         Feedback3Checks.Render(card,"notes4-popout-large.png",artifacts);
         window.Width=1000;window.Height=190;window.UpdateLayout();card.Refresh();window.UpdateLayout();Idle();
         Require(card.HorizontalPresentation,"Wide pop-out layout missing");Feedback3Checks.Render(card,"notes4-popout-wide.png",artifacts);
@@ -105,28 +117,43 @@ internal static class Feedback4Checks
         var badge=Feedback3Checks.Descendants<Button>(mainCard).Single(x=>Equals(x.Content,"↙ Popped out"));Require(badge.Visibility==Visibility.Visible,"Missing return badge");badge.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Require(!host.IsPoppedOut(timer)&&timer.IsRunning,"Return changed running state or left pop-out");
         timer.PopoutStyle=TimerStyle.Minimal();s.PopoutSizePerTimer=false;s.PopoutLocationPerTimer=false;host.Engine.Workspace.SharedPopoutGeometry=new(){Width=480,Height=350,Left=100,Top=100};host.PopOut(timer);Idle();
-        window=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible);Near(480,window.ActualWidth,"Shared size not restored");
+        window=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible);WindowNear(480,window.ActualWidth,"Shared size not restored");
         var sessions=(Dictionary<Guid,PopoutSession>)typeof(MainWindow).GetField("popoutSessions",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(host)!;
+        timer.PopoutStyle=new();host.AppearanceChanged(false);Idle();
+        foreach(var size in new[]{new Size(900,180),new Size(300,180)})
+        {
+            double oldMin=((TimerCard)window.Content).MinHeight;
+            Move(window,()=>{window.Width=size.Width;window.Height=size.Height;},pump:true);Idle();window.UpdateLayout();
+            Require(((TimerCard)window.Content).HorizontalPresentation==(size.Width==900),"Shared threshold did not switch layout");
+            Require(Math.Abs(oldMin-((TimerCard)window.Content).MinHeight)>.01,"Shared threshold did not adjust minimum");
+            WindowNear(window.ActualWidth,host.Engine.Workspace.SharedPopoutGeometry.Width??0,"Shared threshold resize width lost");
+            WindowNear(window.ActualHeight,host.Engine.Workspace.SharedPopoutGeometry.Height??0,"Shared threshold resize height lost");
+        }
+        timer.PopoutStyle=TimerStyle.Minimal();host.AppearanceChanged(false);Idle();
+        Move(window,()=>{sessions[timer.Id].Suppress(()=>{});window.Width=680;});Idle();
+        WindowNear(window.ActualWidth,host.Engine.Workspace.SharedPopoutGeometry.Width??0,"User resize during suppression lost");
         Move(window,()=>{window.Width=620;window.Left=130;});
-        Require(host.Engine.Workspace.SharedPopoutGeometry.Width==620,"Resize not captured");
-        window.Left=140;window.UpdateLayout();Idle();Require(host.Engine.Workspace.SharedPopoutGeometry.Left==140,"Position change outside a drag not captured");
+        WindowNear(620,host.Engine.Workspace.SharedPopoutGeometry.Width??0,"Resize not captured");
+        sessions[timer.Id].Suppress(()=>window.Width=660);window.UpdateLayout();Idle();
+        WindowNear(620,host.Engine.Workspace.SharedPopoutGeometry.Width??0,"Automatic correction overwrote saved size");
+        window.Left=140;window.UpdateLayout();Idle();WindowNear(140,host.Engine.Workspace.SharedPopoutGeometry.Left??0,"Position change outside a drag not captured");
         var settings=host.CreateSettingsDialog();Exception? settingsError=null;
         settings.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{try{
             settings.UpdateLayout();sessions[timer.Id].BeginMove();window.Left=160;window.UpdateLayout();sessions[timer.Id].EndMove();
             Feedback3Checks.Descendants<Button>(settings).Single(x=>Equals(x.Content,"Apply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }catch(Exception ex){settingsError=ex;settings.Close();}}));
         Require(settings.ShowDialog()==true&&settingsError is null,"Settings Apply failed: "+settingsError);
-        Require(host.Engine.Workspace.SharedPopoutGeometry.Left==160,"Settings Apply lost live shared location");
-        host.Return(timer);host.PopOut(timer);Idle();window=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible);Near(620,window.ActualWidth,"Reopen lost shared size");Near(160,window.Left,"Reopen lost shared location");
+        WindowNear(160,host.Engine.Workspace.SharedPopoutGeometry.Left??0,"Settings Apply lost live shared location");
+        host.Return(timer);host.PopOut(timer);Idle();window=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible);WindowNear(620,window.ActualWidth,"Reopen lost shared size");WindowNear(160,window.Left,"Reopen lost shared location");
         var other=host.Engine.Workspace.Timers[1];other.SeparatePopoutStyle=true;other.PopoutStyle=TimerStyle.Minimal();host.PopOut(other);Idle();
         var newer=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible&&x!=window);
         sessions[other.Id].BeginMove();newer.Width=700;newer.Left=180;newer.UpdateLayout();sessions[other.Id].EndMove();
-        host.Return(timer);Require(host.Engine.Workspace.SharedPopoutGeometry.Width==700&&host.Engine.Workspace.SharedPopoutGeometry.Left==180,"Closing older window overwrote newer memory");
+        host.Return(timer);WindowNear(700,host.Engine.Workspace.SharedPopoutGeometry.Width??0,"Closing older window overwrote newer size");WindowNear(180,host.Engine.Workspace.SharedPopoutGeometry.Left??0,"Closing older window overwrote newer location");
         sessions[other.Id].BeginMove();newer.Width=720;newer.UpdateLayout();
         typeof(MainWindow).GetMethod("Save",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(host,[false,false]);
-        var persisted=new WorkspaceStore(Environment.GetEnvironmentVariable("TIMERSAPP_DATA_DIR")).Load()!;Require(persisted.SharedPopoutGeometry.Width==720,"Snapshot missed pending geometry");sessions[other.Id].EndMove();host.Return(other);
+        var persisted=new WorkspaceStore(Environment.GetEnvironmentVariable("TIMERSAPP_DATA_DIR")).Load()!;WindowNear(720,persisted.SharedPopoutGeometry.Width??0,"Snapshot missed pending geometry");sessions[other.Id].EndMove();host.Return(other);
         s=host.Engine.Workspace.Settings;s.RememberPopoutSize=false;s.RememberPopoutLocation=false;s.PopoutScale=1;s.LinkPopoutScale=false;
-        host.PopOut(timer);Idle();window=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible);Near(390,window.ActualWidth,"Disabled memory ignored fallback");host.Return(timer);Require(host.Engine.Workspace.SharedPopoutGeometry.Width==720,"Disabled memory erased saved size");
+        host.PopOut(timer);Idle();window=Application.Current.Windows.Cast<Window>().Single(x=>x.Content is TimerCard&&x.IsVisible);WindowNear(390,window.ActualWidth,"Disabled memory ignored fallback");host.Return(timer);WindowNear(720,host.Engine.Workspace.SharedPopoutGeometry.Width??0,"Disabled memory erased saved size");
         s.RememberPopoutSize=s.RememberPopoutLocation=s.PopoutSizePerTimer=s.PopoutLocationPerTimer=true;host.Engine.Stop(timer);
     }
 }

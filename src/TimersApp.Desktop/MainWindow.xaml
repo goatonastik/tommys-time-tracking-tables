@@ -37,7 +37,7 @@
 <TextBlock Text="Timer size" Margin="0,8,0,0"/><local:ScaleInput x:Name="TimerScaleInput" Label="Timer size percent"/>
 <CheckBox x:Name="LinkSize" Content="Link sizes" ToolTip="Link default pop-out size to timer size" AutomationProperties.Name="Link default pop-out size to timer size" Checked="LinkSize_Changed" Unchecked="LinkSize_Changed"/>
 <TextBlock Text="Default pop-out size"/><local:ScaleInput x:Name="PopoutScaleInput" Label="Default pop-out size percent"/>
-<TextBlock Text="Used when size memory is off or no saved size exists. Open windows keep their size." MaxWidth="290" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Muted}"/>
+<TextBlock Text="Used when size memory is off or empty. The first opening saves its size when memory is on. Open windows keep their size." MaxWidth="290" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Muted}"/>
 </StackPanel></ScrollViewer></Border></Grid>
 <Button x:Name="ResetZoom" Content="Reset app size" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16" Click="ResetZoom_Click"/>
 <Border x:Name="Toast" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Center" Background="#293B55" CornerRadius="8" Padding="16,10" Margin="12"><DockPanel><Button x:Name="ToastDismiss" DockPanel.Dock="Right" Content="×" ToolTip="Dismiss notification" AutomationProperties.Name="Dismiss notification" Padding="8,2" Margin="12,0,0,0" Click="DismissToast_Click"/><TextBlock x:Name="ToastText" AutomationProperties.LiveSetting="Assertive" Text="Saved" FontSize="16" TextWrapping="Wrap" MaxWidth="400"/></DockPanel></Border>

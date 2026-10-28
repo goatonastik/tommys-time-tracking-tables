@@ -1,3 +1,10 @@
+# notes4 review follow-up resolved — 0.5.0 release preparation
+
+2026-10-27: Reproduced threshold resize memory loss, fixed pre-suppression flush and pending native drag capture with shared event ordering. 60 checks pass; tests now explicitly assert wide/tall transitions, intrinsic minimum changes, callback pumping, automatic correction exclusion and fractional-DPI-friendly window assertions. Third Claude read-only review20261027-235132-622 found no confirmed blocking/medium issues; prior review hypotheses and intentional decisions are recorded in CHECKPOINT.md. First-open memory initialization is documented in README/help.
+
+Final installer SHA25672B6C48F140D1F16D6DA71E2EE2173D5AE6BD69D956B3FFDD2078D997F012E95, 49,414,200 bytes. Final portable0.5.0.0 launched/responded/exited with isolated data and durable CleanShutdown=true. No user installation or normal data was changed. Await GitHub source sync, Windows CI, upload and publication. Manual pointer/snap, fractional/mixed DPI, multi-monitor, physical audio and clean Windows11 remain unverified.
+
+---
 # notes4 implementation — paused at verified local build, review follow-up pending
 
 2026-10-27: Implemented the six Notes4 areas and prepared version0.5.0. User requested a stopping point. Final local build: 60 passed, zero warnings/errors (artifacts/notes4-build.log). Candidate installer compiled (artifacts/notes4-package.log); SHA256 DFBCD866F7EE81D9082DF4D9444568AD8A84D10410C5C7CA787FD8D28FF5A1C9. No GitHub synchronization/release or final portable smoke yet.

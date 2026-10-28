@@ -13,12 +13,13 @@ internal sealed class PopoutSession : IDisposable
     private readonly Window window;
     private HwndSource? source;
     private PopoutGeometry observed = new();
-    private bool initialized, closed, suppressed;
+    private bool initialized, closed, suppressed, moveActive, endMovePending;
     private int boundsVersion, suppressionVersion;
     private static long sequence;
     private sealed class SharedOrder { internal long Size,Location; }
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Workspace,SharedOrder> sharedOrders=new();
     private long sizeOrder,locationOrder;
+    private long endMoveOrder;
     internal PopoutSession(Workspace workspace, TimerRecord timer, Window window)
     {
         this.workspace=workspace;this.timer=timer;this.window=window;
@@ -46,8 +47,10 @@ internal sealed class PopoutSession : IDisposable
     private void BoundsChanged(bool size)
     {
         int version=++boundsVersion;
-        if(!initialized||closed||suppressed)return;
+        if(!initialized||closed)return;
+        if(suppressed&&!moveActive)return;
         long order=System.Threading.Interlocked.Increment(ref sequence);if(size)sizeOrder=order;else locationOrder=order;
+        if(suppressed)return;
         // Queue the latest event, rather than reusing the first event's place in the queue:
         // changes across several windows must commit in their actual event order.
         window.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>
@@ -58,12 +61,23 @@ internal sealed class PopoutSession : IDisposable
     internal void Suppress(Action change)
     {
         if(closed)return;
+        if(!suppressed)Flush();
         suppressed=true;++boundsVersion;int version=++suppressionVersion;
         change();
         window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>
         {
             if(closed||version!=suppressionVersion)return;
-            observed=Bounds();suppressed=false;
+            suppressed=false;
+            if(moveActive||endMovePending)
+            {
+                // A minimum-size correction during a native drag is part of that drag's
+                // final legal bounds. Preserve it even if WM_EXITSIZEMOVE arrived first.
+                var bounds=Bounds();
+                if(endMovePending&&(bounds.Width!=observed.Width||bounds.Height!=observed.Height))sizeOrder=Math.Max(sizeOrder,endMoveOrder);
+                if(endMovePending&&(bounds.Left!=observed.Left||bounds.Top!=observed.Top))locationOrder=Math.Max(locationOrder,endMoveOrder);
+                Flush();endMovePending=false;
+            }
+            else observed=Bounds();
         }));
     }
     private nint Hook(nint hwnd,int message,nint wParam,nint lParam,ref bool handled)
@@ -72,8 +86,8 @@ internal sealed class PopoutSession : IDisposable
         if(message==0x0232)EndMove();   // WM_EXITSIZEMOVE
         return 0;
     }
-    internal void BeginMove(){if(initialized&&!closed){Flush();observed=Bounds();}}
-    internal void EndMove()=>Flush();
+    internal void BeginMove(){if(initialized&&!closed){Flush();observed=Bounds();moveActive=true;}}
+    internal void EndMove(){if(suppressed){endMovePending=true;endMoveOrder=System.Threading.Interlocked.Increment(ref sequence);}else Flush();moveActive=false;}
     internal void Flush()
     {
         if(!initialized||closed||suppressed||window.WindowState!=WindowState.Normal)return;
