@@ -39,13 +39,15 @@ Windows 11 desktop application, C# / WPF / .NET 10. No account or server require
 - Distinguish deliberate exit, sleep, crash. Never silently count closed-app time. Recovery offers include interruption or resume from last saved elapsed value.
 - Save settings, styles, windows, history and assets; disable autosave without deleting prior saved data.
 
-## Exports
+## Exports (0.7.0 revision, confirmed 2026-11-30)
 - One XLSX sheet or equivalent CSV table for the current workspace. Export all, Only today, Date range or Custom selected timers; include archived timers and optional running snapshots.
-- Ordered columns: exact duration, daily rounded decimal hours, timer name, description (45 units wide), original date started, actual start, actual stop, status, eight-character segment ID.
-- One row per segment/calendar-day portion. Exact measured duration clips to selected local dates. Original timestamps remain unchanged; allocation days and partial segments are labeled. Running stop remains blank with measured-through time in status. Full IDs and offsets remain in workbook comments; CSV timestamps retain offsets.
-- Sum exact ticks per timer/day, round once to nearest 15 minutes (midpoints upward), display decimal hours once on the first row of each timer/day group. Other rounded cells blank. No subtotal rows or daily/monthly/metadata sheets. Filtering detail rows can hide the row carrying the rounded daily total.
-- Centered wrapped headers, fitted columns/rows, numeric durations [h]:mm:ss and decimal hours 0.00. CSV escapes formulas; output replacement is atomic.
-
+- Exactly four ordered columns: Total time (HH:MM:SS), Daily total (min, one decimal), Timer name, Timer description. One row per timer/calendar-day. Current timer names/descriptions are shown.
+- Overall total includes all retained recorded runs (including before Reset) and days outside a selected date range; the user confirmed overall rather than date-filtered totals. It repeats for each day and should not be summed. IncludeRunning false removes active segments from both totals.
+- Daily totals allocate exact measured ticks to the selected local calendar day, sum all segments before rounding once to tenths of a minute (midpoints up), and store the rounded numeric value consistently in XLSX/CSV. Overall displayed seconds truncate consistently with the timer. Exact totals/timestamps remain in workbook comments; exceptionally busy day comments disclose when some segment details exceed Excel limits, with full history retained in the app.
+- Calendar month/day headings preserve grouping without adding columns. CSV uses day separator rows. Grouped merged headings intentionally preclude ordinary whole-sheet sorting/filtering.
+- First two columns have a consistent width sized narrowly for their data. Split remaining printable page width 1:3 between timer name and description. Wrap text, measure rows, repeat headers, print one page wide across as many pages tall as needed.
+- Atomic output replacement; CSV quotes fields and neutralizes formula prefixes. Reporting uses the current system time zone; date strings remain Gregorian regardless of Windows culture.
+- PDF and PNG capture current timer appearances into a previewable grid with automatic/manual rows and columns, scaling, Letter/A4 and portrait/landscape. PDF writes all pages; PNG writes the displayed page at 300 DPI.
 ## Implementation milestones
 1. Core timer engine, segment history, persistence/recovery, functional WPF workspace.
 2. Date-aware XLSX/CSV reports and rounding verification.
@@ -84,3 +86,8 @@ Model preference: Astra Medium for architecture and difficult correctness review
 ## Compact list follow-up (0.5.1 preview)
 - List height fits measured content by default, independently of grid content-fit. Preserve font, time/totals, metadata and action buttons; expand for alerts/status as needed.
 - List gap defaults to 4 DIPs independently of grid spacing. Settings provides a content-fit toggle, manual list row height (24–300 DIPs, constrained by actual content) and separate gap control. Existing saved manual heights remain selectable by turning content fit off.
+
+## 0.7.0 appearance and update revision
+- Decimal hours display defaults ON with one decimal, optionally two. This supersedes earlier nearest-minute display controls and the historical quarter-hour spreadsheet requirement.
+- Default app text is white on dark theme backgrounds, including dropdowns and export. Application colors can be edited; user-selected timer style colors remain configurable. Native Windows color picker buttons, editable slider values, theme/image background modes and a square Add timer control are available.
+- GitHub Update checks public goatonastik/tommys-time-tracking-tables releases and downloads only the pinned Windows ZIP with GitHub SHA-256. It saves/backs up current state regardless of remembered Discard, closes, verifies/stages, replaces managed files and restarts without counting downtime. Durable recovery metadata and temporary RunOnce handle interrupted replacement. First updater-capable version requires manual installation; signing/Store work remains paused.

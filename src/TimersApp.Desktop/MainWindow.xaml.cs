@@ -10,6 +10,7 @@ using Duration = TimersApp.Core.Duration;
 namespace TimersApp.Desktop;
 public partial class MainWindow : Window
 {
+    internal bool UpdateStartupHealthy {get;private set;}
     private readonly WorkspaceStore store;
     private Workspace baseline;
     public TimerEngine Engine { get; private set; }
@@ -46,10 +47,11 @@ public partial class MainWindow : Window
         var prefs = store.Load("preferences");
         var settings = prefs?.Settings ?? saved?.Settings ?? new AppSettings();
         baseline.Settings.AutoSave = settings.AutoSave; baseline.Settings.RestoreOnLaunch = settings.RestoreOnLaunch; baseline.Settings.ExitChoice = settings.ExitChoice;
-        if (!settings.RestoreOnLaunch && saved is not null && saved.Timers.Count > 0)
+        bool restoreWorkspace=settings.RestoreOnLaunch||App.RestartAfterUpdate;
+        if (!restoreWorkspace && saved is not null && saved.Timers.Count > 0)
             store.Save(saved, "previous-workspace");
-        var workspace = settings.RestoreOnLaunch ? saved ?? new Workspace() : new Workspace();
-        scratchWorkspace=!settings.RestoreOnLaunch;
+        var workspace = restoreWorkspace ? saved ?? new Workspace() : new Workspace();
+        scratchWorkspace=!restoreWorkspace;
         if(scratchWorkspace){workspace.Name=UniqueWorkspaceName("default");baseline=WorkspaceStore.Copy(workspace);}
         workspace.Settings.AutoSave = settings.AutoSave; workspace.Settings.RestoreOnLaunch = settings.RestoreOnLaunch; workspace.Settings.ExitChoice = settings.ExitChoice;
         baseline=WorkspaceStore.Copy(workspace);
@@ -61,15 +63,16 @@ public partial class MainWindow : Window
         scaleSaveTimer.Tick+=(_,_)=>{scaleSaveTimer.Stop();if(!exiting)Changed(false);};
         Loaded += (_, _) =>
         {
-            RecoverIfNeeded();
+            Theme.Apply(Engine.Workspace.Settings.Colors); if(App.RestartAfterUpdate){Engine.Recover(false,true);baseline=WorkspaceStore.Copy(Engine.Workspace);}else RecoverIfNeeded();
             ready = true; RefreshWorkspaceView();
             Engine.Workspace.CleanShutdown = false;
-            if (Engine.Workspace.Settings.AutoSave) Save(false);
+            if (Engine.Workspace.Settings.AutoSave||App.RestartAfterUpdate) Save(false);
             foreach (var timer in Engine.Workspace.Timers.Where(t => !t.Archived && t.Popout.IsOpen).ToArray()) PopOut(timer, true);
             refresh.Tick += (_, _) => Tick(); refresh.Start();
             SystemEvents.PowerModeChanged += OnPowerModeChanged;
             SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
             PlayStartupSound();
+            UpdateStartupHealthy=!saveProblem;
         };
         Closing += OnClosing;
     }
@@ -108,7 +111,7 @@ public partial class MainWindow : Window
         applyingSettings = true;
         try
         {
-        var s = Engine.Workspace.Settings;
+        var s = Engine.Workspace.Settings; Theme.Apply(s.Colors);
         TimerScaleInput.Value = s.TimerScale; PopoutScaleInput.Value = s.LinkPopoutScale ? s.TimerScale : s.PopoutScale; LinkSize.IsChecked=s.LinkPopoutScale; PopoutScaleInput.IsEnabled=!s.LinkPopoutScale;
         AppTransform.ScaleX = AppTransform.ScaleY = s.AppScale;
         FitSizePanel();
@@ -126,7 +129,7 @@ public partial class MainWindow : Window
     private void Render()
     {
         foreach(var presenter in Cards.Children.OfType<TimerCardPresenter>())cardViews.Remove(presenter.Card); Cards.Children.Clear();
-        var s = Engine.Workspace.Settings; UpdateGridColumns();
+        var s = Engine.Workspace.Settings; Theme.Apply(s.Colors); UpdateGridColumns();
         Cards.MinimumRows = s.ListLayout ? 0 : s.Rows; Cards.EmptyRowHeight = s.CardHeight * s.TimerScale; Cards.Spacing = s.Spacing;
         foreach (var timer in Engine.Workspace.Timers.Where(t => !t.Archived))
         {
@@ -196,7 +199,7 @@ public partial class MainWindow : Window
     {
         var dialog = new FormDialog(this, timer is null ? "Add timer" : "Edit timer");
         dialog.Label("Name");
-        var name = new ComboBox { IsEditable = true, IsTextSearchEnabled = true, ItemsSource = Engine.Workspace.NameHistory.ToArray(), Text = timer?.Name ?? "", Padding = new Thickness(8), Foreground = Brushes.Black };
+        var name = new ComboBox { IsEditable = true, IsTextSearchEnabled = true, ItemsSource = Engine.Workspace.NameHistory.ToArray(), Text = timer?.Name ?? "", Padding = new Thickness(8), Foreground = Brushes.White };
         System.Windows.Automation.AutomationProperties.SetName(name, "Timer name");
         dialog.Fields.Children.Add(name);
         dialog.Label("Description (optional)"); var desc = dialog.Text(timer?.Description ?? "", true);
@@ -208,7 +211,7 @@ public partial class MainWindow : Window
         Engine.Checkpoint();
         var dialog = new FormDialog(this, $"Segment history — {timer.Name}", 850);
         dialog.Label($"Current total: {Duration.FormatPrecise(Engine.Total(timer))}   •   {timer.Segments.Count} recorded segments (including earlier resets)");
-        var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = true, Height = 360, Foreground = Brushes.Black, Background = Brushes.White, CanUserAddRows = false,
+        var grid = new DataGrid { IsReadOnly = true, AutoGenerateColumns = true, Height = 360, Foreground = Brushes.White, Background = (Brush)Application.Current.FindResource("PanelBackground"), CanUserAddRows = false,
             ItemsSource = timer.Segments.OrderByDescending(x => x.Start).Select(x => new { Started = x.Start.ToString("yyyy-MM-dd HH:mm:ss.fff zzz"), Stopped = x.End?.ToString("yyyy-MM-dd HH:mm:ss.fff zzz") ?? "Running — snapshot", Duration = Core.Duration.FormatPrecise(Engine.Elapsed(x)), Run = x.RunId == timer.RunId ? "Current" : "Archived total", Recovery = x.Recovered ? "Recovered" : "" }).ToList() };
         dialog.Fields.Children.Add(grid); dialog.Label("This is a snapshot. Reopen history to refresh an active segment."); dialog.Actions(("Close", () => dialog.Close())); dialog.ShowDialog();
     }
@@ -317,7 +320,7 @@ public partial class MainWindow : Window
     private void OnClosing(object? sender, CancelEventArgs e)
     {
         if (exiting) return;
-        var choice = Engine.Workspace.Settings.ExitChoice;
+        var choice = updateExitRequested?ExitChoice.Save:Engine.Workspace.Settings.ExitChoice;
         bool remember = false;
         if (choice == ExitChoice.Ask)
         {
@@ -331,12 +334,18 @@ public partial class MainWindow : Window
         }
         try
         {
+            if(updateExitRequested)store.Save(baseline,"before-update");
             FlushPopoutGeometry(); Engine.Checkpoint();
             var committed = ExitWorkspace.Prepare(Engine.Workspace, baseline, choice, remember);
-            if(scratchWorkspace&&(choice==ExitChoice.Discard||(!scratchHasEdits&&Engine.Workspace.Timers.Count==0)))store.Save(committed,"preferences");else store.Save(committed);
+            if(!updateExitRequested&&scratchWorkspace&&(choice==ExitChoice.Discard||(!scratchHasEdits&&Engine.Workspace.Timers.Count==0)))store.Save(committed,"preferences");else store.Save(committed);
+            if(updateExitRequested)
+            {
+                store.BackupForUpdate();
+                if(updateJobForClose is not null)System.IO.File.WriteAllText(UpdatePackage.PathIn(UpdateWorker.Load(updateJobForClose).Work,"saved-for-update"),"Saved");
+            }
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "Could not complete save/discard"); e.Cancel = true; return; }
-        try { store.Backup(); } catch { /* The committed workspace is durable even if a secondary backup fails. */ }
+        try { if(!updateExitRequested)store.Backup(); } catch { /* The committed workspace is durable even if a secondary backup fails. */ }
         exiting = true; refresh.Stop();scaleSaveTimer.Stop(); SystemEvents.PowerModeChanged -= OnPowerModeChanged; SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged; audio.Dispose(); foreach (var window in popouts.Values.ToArray()) window.Close();
     }
 }

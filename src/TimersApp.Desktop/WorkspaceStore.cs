@@ -53,8 +53,9 @@ public sealed partial class WorkspaceStore
             if (timer.Style is not null) NormalizeStyle(timer.Style); if (timer.PopoutStyle is not null) NormalizeStyle(timer.PopoutStyle);
         }
         value.SharedPopoutGeometry ??= new(); value.SharedPopoutGeometry.Validate();
-        value.Settings.DefaultStyle ??= new(); value.Settings.PopoutStyle ??= TimerStyle.Minimal(); value.Settings.AppBackground ??= new();
+        value.Settings.Colors ??= new(); if (value.Settings.DecimalPlaces is not (1 or 2)) value.Settings.DecimalPlaces = 1; value.Settings.DefaultStyle ??= new(); value.Settings.PopoutStyle ??= TimerStyle.Minimal(); value.Settings.AppBackground ??= new();
         NormalizeStyle(value.Settings.DefaultStyle); NormalizeStyle(value.Settings.PopoutStyle); NormalizeBackground(value.Settings.AppBackground);
+        if (string.IsNullOrWhiteSpace(value.Settings.AppBackground.ImagePath) && string.Equals(value.Settings.AppBackground.Color, "#0E1525", StringComparison.OrdinalIgnoreCase)) value.Settings.AppBackground.UseThemeColor=true;
         foreach (var preset in value.Presets) { if (preset is null || preset.Style is null) throw new InvalidDataException("A saved style preset is invalid."); NormalizeStyle(preset.Style); }
         value.SchemaVersion = 3;
         if (value.Settings.RoundMinutes is not (1 or 15 or 60)) value.Settings.RoundMinutes = 15;
@@ -74,6 +75,8 @@ public sealed partial class WorkspaceStore
     private static void NormalizeStyle(TimerStyle style)
     {
         style.Background ??= new(); NormalizeBackground(style.Background);
+        if (string.IsNullOrWhiteSpace(style.Background.ImagePath) && string.Equals(style.Background.Color, "#182338", StringComparison.OrdinalIgnoreCase)) style.Background.UseThemeColor=true;
+        if (string.Equals(style.TextColor, "#EDF3FD", StringComparison.OrdinalIgnoreCase)) style.TextColor = "#FFFFFF";
         style.FontFamily = string.IsNullOrWhiteSpace(style.FontFamily) || style.FontFamily.Contains('/') || style.FontFamily.Contains('\\') ? "Segoe UI" : style.FontFamily;
         style.FontSize = Math.Clamp(style.FontSize, 10, 200); style.Padding = Math.Clamp(style.Padding, 0, 80); style.CornerRadius = Math.Clamp(style.CornerRadius, 0, 100);
         if (!Enum.IsDefined(style.Digits)) style.Digits = DigitStyle.Text;
@@ -87,7 +90,8 @@ public sealed partial class WorkspaceStore
         style.AnchorX = Math.Clamp(style.AnchorX, 0, 1); style.AnchorY = Math.Clamp(style.AnchorY, 0, 1); style.Zoom = Math.Clamp(style.Zoom, .1, 8); style.ImageOpacity = Math.Clamp(style.ImageOpacity, 0, 1);
         style.CropX = Math.Clamp(style.CropX, 0, .99); style.CropY = Math.Clamp(style.CropY, 0, .99); style.CropWidth = Math.Clamp(style.CropWidth, .001, 1 - style.CropX); style.CropHeight = Math.Clamp(style.CropHeight, .001, 1 - style.CropY);
     }
-    public IReadOnlyList<string> Backups() => Directory.GetFiles(Folder, "backup-*.db").OrderDescending().ToArray();
+    internal static string[] BackupFiles(string folder)=>Directory.Exists(folder)?Directory.GetFiles(folder,"backup-*.db").Concat(Directory.GetFiles(folder,"preupdate-*.db")).OrderByDescending(File.GetLastWriteTimeUtc).ToArray():[];
+    public IReadOnlyList<string> Backups() => BackupFiles(Folder);
     public static Workspace ReadDatabase(string path)
     {
         using var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString()); db.Open();
@@ -134,6 +138,12 @@ public sealed partial class WorkspaceStore
         transaction.Commit();
     }
     public void Backup() => Backup(LoadBackupPolicy());
+    internal void BackupForUpdate()
+    {
+        string file=Path.Combine(Folder,$"preupdate-{DateTime.Now:yyyyMMdd-HHmmss-ffff}.db"),temporary=file+".partial";
+        try{using var source=Open();using(var target=new SqliteConnection(new SqliteConnectionStringBuilder{DataSource=temporary,Pooling=false}.ToString())){target.Open();source.BackupDatabase(target);}File.Move(temporary,file);}
+        finally{if(File.Exists(temporary))File.Delete(temporary);}
+    }
     public void Backup(BackupPolicy settings)
     {
         if (settings.DisableBackups) return;

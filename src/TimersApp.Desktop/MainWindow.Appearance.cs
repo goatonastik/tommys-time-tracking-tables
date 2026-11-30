@@ -47,8 +47,9 @@ public partial class MainWindow
         var defaultButton = new Button { Content = "Default timer style…", Margin = new Thickness(0, 0, 0, 10) }; d.Fields.Children.Add(defaultButton);
         var separate = d.Check("Use a separate default style for pop-outs", Engine.Workspace.Settings.SeparatePopoutStyle);
         var popout = new Button { Content = "Default pop-out style…", Margin = new Thickness(0, 4, 0, 10) }; d.Fields.Children.Add(popout);
+        var appColors = new Button { Content = "Application colors…", Margin = new Thickness(0,0,0,10) }; d.Fields.Children.Add(appColors); appColors.Click += (_,_) => Theme.Edit(this,d);
         var appBg = new Button { Content = "Application background…" }; d.Fields.Children.Add(appBg);
-        d.Label("Saved timer styles"); var list = new ListBox { Height = 180, Foreground = Brushes.Black }; d.Fields.Children.Add(list);
+        d.Label("Saved timer styles"); var list = new ListBox { Height = 180, Foreground = Brushes.White }; d.Fields.Children.Add(list);
         void RefreshPresets() { var selected = list.SelectedItem; list.ItemsSource = Engine.Workspace.Presets.ToArray(); list.SelectedItem = selected; }
         var row = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) }; d.Fields.Children.Add(row);
         void Button(string text, Action action) { var button = new Button { Content = text, Margin = new Thickness(0, 0, 8, 8) }; button.Click += (_, _) => action(); row.Children.Add(button); }
@@ -57,7 +58,7 @@ public partial class MainWindow
         popout.Click += (_, _) => { var style = StyleEditor.Edit(this, sample, Engine.Workspace.Settings.PopoutStyle, "Default pop-out style"); if (style is not null) { Engine.Workspace.Settings.PopoutStyle = style; Changed(false); } };
         separate.Checked += (_, _) => { Engine.Workspace.Settings.SeparatePopoutStyle = true; Changed(false); };
         separate.Unchecked += (_, _) => { Engine.Workspace.Settings.SeparatePopoutStyle = false; Changed(false); };
-        appBg.Click += (_, _) => { var bg = BackgroundEditor.Edit(d, Engine.Workspace.Settings.AppBackground, Assets); if (bg is not null) { Engine.Workspace.Settings.AppBackground = bg; AppBackdrop.Update(bg); Changed(false); } };
+        appBg.Click += (_, _) => { var bg = BackgroundEditor.Edit(d, Engine.Workspace.Settings.AppBackground, Assets, true); if (bg is not null) { Engine.Workspace.Settings.AppBackground = bg; AppBackdrop.Update(bg); Changed(false); } };
         Button("New…", () => { var style = StyleEditor.Edit(this, sample, new TimerStyle(), "New style"); if (style is null) { RefreshPresets(); return; } NamePreset(d, null, style); RefreshPresets(); });
         Button("Edit…", () => { if (list.SelectedItem is not StylePreset p) return; var style = StyleEditor.Edit(this, sample, p.Style, "Edit preset — " + p.Name); if (style is not null) { p.Style = style; Changed(false); } RefreshPresets(); });
         Button("Rename…", () => { if (list.SelectedItem is StylePreset p) { NamePreset(d, p, p.Style); RefreshPresets(); } });
@@ -93,7 +94,7 @@ public partial class MainWindow
         d.Label("Select names to remove from suggestions. Recorded timer names are preserved.");
         d.Label("Changes here apply immediately, including when opened from Workspace settings.");
         var disabled=d.Check("Do not save name suggestions",!Engine.Workspace.Settings.SaveNameSuggestions);d.Label("Existing suggestions remain until removed; this stops collecting new names.");disabled.Checked+=(_,_)=>{Engine.Workspace.Settings.SaveNameSuggestions=false;Changed(false);};disabled.Unchecked+=(_,_)=>{Engine.Workspace.Settings.SaveNameSuggestions=true;Changed(false);};
-        var list = new ListBox { Height = 300, SelectionMode = SelectionMode.Extended, Foreground = Brushes.Black, ItemsSource = Engine.Workspace.NameHistory.ToArray() }; d.Fields.Children.Add(list);
+        var list = new ListBox { Height = 300, SelectionMode = SelectionMode.Extended, Foreground = Brushes.White, ItemsSource = Engine.Workspace.NameHistory.ToArray() }; d.Fields.Children.Add(list);
         d.Actions(("Remove selected", () => { foreach (var name in list.SelectedItems.Cast<string>().ToArray()) Engine.Workspace.NameHistory.Remove(name); list.ItemsSource = Engine.Workspace.NameHistory.ToArray(); Changed(false); }), ("Remove all",()=>{Engine.Workspace.NameHistory.Clear();list.ItemsSource=Engine.Workspace.NameHistory.ToArray();Changed(false);}), ("Close", () => d.Close())); d.ShowDialog();
     }
     public void EditAlert(TimerRecord timer)
@@ -103,7 +104,7 @@ public partial class MainWindow
         d.Label("Interval in minutes (fractions allowed)"); var interval = d.Text((a.IntervalSeconds / 60).ToString("0.####"));
         var repeat = d.Check("Repeat at every interval", a.Repeat);
         var color = d.Check("Change display color", a.ChangeColor); var flash = d.Check("Flash display", a.Flash);
-        d.Label("Alert color"); var hex = d.Text(a.Color);
+        d.Label("Alert color"); var hex = d.Text(a.Color); ColorPicker.Attach(d.Fields,hex,d);
         var sound = d.Check("Play sound", a.PlaySound); var repeatSound = d.Check("Repeat sound until dismissed or snoozed", a.RepeatSound);
         var choices=SoundCatalog.Discover();
         if(a.SoundPath is null&&a.SystemSound is not null&&choices.All(x=>x.SystemFile!=a.SystemSound)){choices.Add(new SoundChoice("Unavailable Windows sound: "+a.SystemSound,a.SystemSound));d.Label("The saved Windows sound is unavailable here. Playback will use the built-in chime until it becomes available or you choose another sound.");}
@@ -116,9 +117,9 @@ public partial class MainWindow
         var browse=new Button{Content="Choose custom WAV or MP3…"};d.Fields.Children.Add(browse);
         browse.Click+=(_,_)=>{var file=new OpenFileDialog{Filter="WAV or MP3 sound|*.wav;*.mp3"};if(file.ShowDialog(d)!=true)return;try{AlertAudio.Validate(file.FileName);audio.Stop(preview.Id);var choice=new SoundChoice("Custom: "+System.IO.Path.GetFileName(file.FileName),CustomPath:file.FileName,ImportOnApply:true);choices.RemoveAll(x=>x.ImportOnApply);choices.Add(choice);soundList.ItemsSource=null;soundList.ItemsSource=choices;soundList.SelectedItem=choice;}catch(Exception ex){MessageBox.Show(d,ex.Message,"Could not load sound");}};
         d.Closed+=(_,_)=>audio.Stop(preview.Id);
-        d.Label("Volume"); var volume = new Slider { Minimum = 0, Maximum = 1, Value = a.Volume }; d.Fields.Children.Add(volume);
+        d.Label("Volume"); var volume = new NumberSlider("Alert volume",0,1,a.Volume,.05); d.Fields.Children.Add(volume);
         System.Windows.Automation.AutomationProperties.SetName(volume,"Alert sound volume");
-        var previewError=new TextBlock{TextWrapping=TextWrapping.Wrap,Foreground=Brushes.Orange};d.Fields.Children.Add(previewError);
+        var previewError=new TextBlock{TextWrapping=TextWrapping.Wrap,Foreground = Brushes.White};d.Fields.Children.Add(previewError);
         d.Label("Snooze minutes (1–1440)"); var snooze = d.Text(a.SnoozeMinutes.ToString());
         d.Label("Alerts follow exact running time. The next alert occurs at the next multiple of the chosen interval. Right-click a timer to dismiss or snooze.");
         d.Actions(("Apply", () =>

@@ -21,6 +21,9 @@ public sealed class Workspace
 
 public sealed class AppSettings
 {
+    public bool ShowDecimalHours { get; set; } = true;
+    public int DecimalPlaces { get; set; } = 1;
+    public ApplicationColors Colors { get; set; } = new();
     public bool AutoSave { get; set; } = true;
     public bool RestoreOnLaunch { get; set; } = true;
     public ExitChoice ExitChoice { get; set; }
@@ -51,7 +54,7 @@ public sealed class AppSettings
     public TimerStyle DefaultStyle { get; set; } = new();
     public bool SeparatePopoutStyle { get; set; }
     public TimerStyle PopoutStyle { get; set; } = TimerStyle.Minimal();
-    public BackgroundStyle AppBackground { get; set; } = new() { Color = "#0E1525" };
+    public BackgroundStyle AppBackground { get; set; } = new() { Color = "#0E1525", UseThemeColor = true };
     public bool PauseDuringSleep { get; set; } = true;
     public bool OnlyOneTimerAtATime { get; set; }
 }

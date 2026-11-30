@@ -8,6 +8,7 @@ public enum ImageFit { Fit, Fill, Original, Stretch, Tile }
 
 public sealed class BackgroundStyle
 {
+    public bool UseThemeColor { get; set; }
     public string Color { get; set; } = "#182338";
     public string? ImagePath { get; set; }
     public ImageFit Fit { get; set; } = ImageFit.Fill;
@@ -26,9 +27,9 @@ public sealed class TimerStyle
     public string FontFamily { get; set; } = "Consolas";
     public double FontSize { get; set; } = 42;
     public bool FitDigitsToWindow { get; set; } = true;
-    public string TextColor { get; set; } = "#EDF3FD";
+    public string TextColor { get; set; } = "#FFFFFF";
     public string AccentColor { get; set; } = "#53D9B0";
-    public BackgroundStyle Background { get; set; } = new();
+    public BackgroundStyle Background { get; set; } = new() { UseThemeColor = true };
     public TimeUnits Units { get; set; } = TimeUnits.Hours | TimeUnits.Minutes | TimeUnits.Seconds;
     public bool HideUnitLabels { get; set; }
     public bool UseCustomFormat { get; set; }
@@ -50,7 +51,7 @@ public sealed class StylePreset
     public override string ToString() => Name;
     public static List<StylePreset> BuiltIns() =>
     [new() { Name = "Classic", Style = new() },
-     new() { Name = "Digital mint", Style = new() { Digits = DigitStyle.SevenSegment, TextColor = "#77F5C9", Background = new() { Color = "#10251F" } } },
+     new() { Name = "Digital mint", Style = new() { Digits = DigitStyle.SevenSegment, TextColor = "#FFFFFF", Background = new() { Color = "#10251F" } } },
      new() { Name = "Time only", Style = TimerStyle.Minimal() }];
 }
 public class PopoutGeometry
@@ -72,6 +73,8 @@ public sealed class WindowPlacement : PopoutGeometry
 }
 public static class Appearance
 {
+    public static string DecimalHours(TimeSpan value, int places) =>
+        ((decimal)Math.Max(0, value.Ticks) / TimeSpan.TicksPerHour).ToString(places == 2 ? "0.00" : "0.0", System.Globalization.CultureInfo.CurrentCulture) + " h";
     private static readonly (string Token, long Ticks, string Format)[] FormatTokens =
     [("Y", TimeSpan.TicksPerDay * 365, "00"), ("D", TimeSpan.TicksPerDay, "00"),
      ("H", TimeSpan.TicksPerHour, "00"), ("M", TimeSpan.TicksPerMinute, "00"),

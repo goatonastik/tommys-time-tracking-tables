@@ -1,0 +1,59 @@
+# Development and release status — 0.7.0
+
+Updated 2026-11-30. Read this before continuing from START-HERE. The source repository is now **public**; the user confirmed visibility and the app's unauthenticated GitHub release-feed/download test succeeded. Latest recorded published app remains **v0.5.3-preview**. The 0.7.0 release is being verified and prepared; see the release evidence section before treating it as published.
+
+## Publication authorized
+
+On 2026-11-30 the user supplied the requested spreadsheet layout and explicitly resumed normal GitHub updates. Each timer/day row shows overall timer time as HH:MM:SS, daily total in minutes to one decimal, timer name and description. Overall includes days outside the chosen range (confirmed by user); disabling running snapshots excludes running segments from both totals. The two time columns fit their data, with the remaining page width split 1:3 between name and description. Month/day headings retain calendar grouping without extra columns. Exact segment timestamps remain in Excel comments, capped with an explicit omitted-count notice on exceptionally busy days; full history remains in the app. Signing and Store work remain paused.
+
+For finished releases: consistent versions, ZIP root contents (no enclosing folder), verified copies under `C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\`, plus GitHub assets. Preserve divergent Git histories and never force-push.
+## Implemented requests
+
+- Display decimal hours (90 minutes = 1.5 h), ON with one decimal by default, optionally two; old interval-rounding controls removed. The old quarter-hour spreadsheet column is replaced by the confirmed four-column report.
+- Pure-white application text defaults and dark theme control backgrounds, including radio labels, dropdowns, access-key labels, tables, menus and export screens. Explicit user-selected timer style colors remain configurable.
+- Editable slider values, Enter/blur commit and Escape revert, preserving underlying precision.
+- Windows native color-picker buttons, application color editor, theme/image background modes and larger square Add timer button.
+- PDF and PNG buttons in Export. Frozen timer-appearance snapshots, refresh, automatic/manual grid, scaling, Letter/A4, portrait/landscape and pagination. PDF writes all pages; PNG saves the displayed page at 300 DPI. Captures are images, not searchable text.
+- GitHub Update button and external helper mode. Version is now 0.7.0. Users will need the first updater-capable installer/portable release once; older installed versions do not gain a button remotely.
+
+## Updater implementation
+
+`GitHubUpdates.cs` checks public `goatonastik/tommys-time-tracking-tables` releases, including previews before 1.0. Every release must increment numeric major/minor/patch; same-version preview.N changes are not an update channel. It selects `Tommys-Time-Tracking-Tables-win-x64.zip`, requires GitHub's SHA-256 digest, pins the download URL to this repository and bounds downloads. A body inactivity timeout resets on each received chunk.
+
+`MainWindow.Update.cs` prepares an external copy of the installed runtime, confirms `helper-ready`, then uses a special save/close path. Remembered Discard does not discard work during update. A baseline slot and mandatory pre-update SQLite copy are saved before `saved-for-update` acknowledgement. These DB copies are separate from automatic backup rotation and appear in both backup browsers. Delete-all confirmation explicitly includes them.
+
+`UpdateWorker.cs` runs from that external copy before ordinary App startup/mutex/DB initialization. It waits for the original PID plus start time, requires the save acknowledgement, holds the same data-folder mutex during download/replacement, and uses a separate job mutex. It verifies, stages, replaces and relaunches with the original data folder. A temporary HKCU RunOnce recovery entry is installed only for replacement and removed on completion/rollback. Registration failure aborts and restores the prior app rather than updating without recovery protection.
+
+`UpdatePackage.cs` rejects unsafe Windows ZIP paths, duplicates, links, unlisted/invalid hashes and oversized packages. Manifest-owned files only are replaced; data and uninstaller files are preserved. Changed files are backed up before a durable journal; unchanged runtime files are skipped. Main binaries and manifest are replaced last. Failed replacement rolls back; restore attempts every file and reports incomplete recovery.
+
+Per-installation recovery pointers redirect interrupted replacements to the old external helper. Missing/corrupt/foreign jobs do not block ordinary startup; unreadable journals for a validated matching job are routed to recovery. Ready is acknowledged only after MainWindow Loaded and successful state save. The restarted app can complete readiness itself after a slow startup, preventing stale pointers from bypassing future crash-recovery choices. Rollback requires reacquiring the data mutex; it cannot overwrite files under another live instance. Once the new app has accessed the DB, automatic binary rollback is refused to avoid schema incompatibility.
+
+Job rewrites use flushed temporary files and atomic replacement. Unknown/null matching journals also enter recovery. If journal recovery is unreadable, an explicit default-No prompt can quarantine the matching recovery pointer without deleting data or recovery files. The app only launches through that escape after manifest hashes and executable/assembly versions verify; otherwise it opens the data folder and asks the user to reinstall. The escape UI itself still needs manual validation. Prepared failures reopen the unchanged app; Replacing/Installed or unreadable states do not automatically relaunch. A failed final Ready write or locked completed pointer does not block a known-completed startup.
+
+Completed/abandoned job folders are eligible for cleanup after a day when target/data match and no helper holds the work mutex; incomplete replacement is retained. Pre-update DB copies remain until explicitly deleted. Protected or linked install/data paths can refuse automatic updates safely. Large or minimized/offscreen pop-outs, high-contrast, mixed DPI and clean Windows 11 behavior still need manual validation.
+
+## Packaging and tests
+
+`publish.ps1` now requires PowerShell 7, removes symbols from the generated publish folder, runs `write-update-manifest.ps1`, creates a root-level ZIP via ZipFile and emits its adjacent SHA-256 file. Generate the manifest after any future app-binary signing. `update-files.json` must be included byte-for-byte in installer and ZIP; the source Inno recipe already includes it. Per-user installed DisplayVersion is refreshed only when its InstallLocation matches the updated folder. Official packages are being rebuilt for this release.
+
+Current test/evidence entry points (ignored locally):
+
+- `artifacts/updater-delivery-build.log` — latest full suite: **82 passed, 0 failed**, including export/color and updater checks. NuGet advisory-feed warnings mean this is not a successful vulnerability audit.
+- `artifacts/updater-smoke/final-result.json` — isolated .7.0 to .7.1 process handoff, installed hashes, retained uninstaller/data, normal new-app close and removed recovery registration.
+- `artifacts/updater-smoke/final-prepare-result.json` — repeated process handoff using the actual Prepare implementation and helper-ready acknowledgement: both parent and updated app closed normally, all 417 installed hashes verified, exact timer total/user asset preserved, recovery registrations cleared. Closing required the same runner permissions used to launch the process; the restricted runner could not control it.
+- `artifacts/updater-smoke/github-download-result.json` — real public GitHub ZIP download and digest verification; this downloaded an older release without installing it.
+- `artifacts/updater-claude*.log` and their referenced review folders — read-only reviews, findings checked against tests/source.
+- Final read-only Claude review: `artifacts/claude-reviews/20261130-152417-508/review.md` reports no confirmed critical or medium correctness defects in the final recovery corrections. Previous confirmed recovery findings were fixed and regression-tested. The review is static analysis, not a certification.
+- `artifacts/PENDING-PNG-TEXT-AUDIT-2026-11-30.md` and earlier pending reports — appearance/export history.
+
+Tests use isolated folders. Fault subprocesses exit after every replacement step and then verify restoration; locked files, unsafe archives, stale/foreign/late-ready/locked-journal recovery, atomic job rewrites, null/unknown journals, backup retention and job cleanup are covered. Real binaries test recovery validation against hash tampering, missing files and version mismatch. The process smoke used a predownloaded local test ZIP; actual GitHub download was tested separately. Earlier hidden-parent runs needed termination; the last actual-Prepare run closed both processes normally. Actual save/close/backup acknowledgement and no-downtime resume were tested separately in WPF. The process fixtures predate the final journal/escape refinements, which have regression tests. Do not describe this as a full live GitHub release deployment or a safety certification.
+
+Known limits: the recovery escape dialog branches and injected failure through the actual helper UI have not been manually exercised. Missing/unreadable job metadata is treated as stale rather than blocking ordinary startup; manual repair may be needed if temporary recovery files are removed during replacement. Recovery validation intentionally rejects even edited manifest-owned documentation. New files were exposed to Claude using the alternate Git index `artifacts/updater-review.index`; the review used an alternate index before publication was authorized. Source is now being committed with both histories preserved.
+
+## Release verification
+
+Final spreadsheet build: `artifacts/excel-release-build-verified.log`, 86 passed and 0 failed. Read-only Claude review `artifacts/claude-reviews/20261130-164006-130/review.md` found no confirmed arithmetic, data-loss or medium-severity defect in the final export corrections. Generated example `artifacts/Tommys-Time-Tracking-Tables-Export-Example.xlsx` verified 12 timers/24 rows/two months/four columns, round-trip widths and print settings. New test timestamps were subsequently set to local noon to avoid a UTC+12 calendar-boundary dependency noted in review.
+
+Final portable and installer packaging passed. `artifacts/release-0.7.0-smoke-final.json` records exact packaged executable 0.7.0.0 launch/respond/normal close with exit 0, timer data/asset preservation and all 437 manifest hashes verified. Network-enabled NuGet direct/transitive advisory query reported no listed vulnerable packages (`artifacts/release-0.7.0-audit.json`). Clean Windows 11 installation/upgrade, native Excel rendering, recovery escape UI and signing remain unverified/paused as described above. GitHub source/CI and asset publication are the next steps.
+
+

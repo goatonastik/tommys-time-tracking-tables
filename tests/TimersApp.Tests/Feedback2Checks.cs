@@ -18,24 +18,32 @@ internal static class Feedback2Checks
         {
             var draft=new AlertSettings();var custom=new SoundChoice("Custom: My alert.mp3",CustomPath:"C:/test/managed.mp3");var system=new SoundChoice("Windows: Notify","notify.wav");custom.Select(draft);system.Select(draft);Equal<string?>(null,draft.SoundPath);Equal("notify.wav",draft.SystemSound);custom.Select(draft);Equal("C:/test/managed.mp3",draft.SoundPath);Equal<string?>(null,draft.SystemSound);Equal("My alert.mp3",draft.SoundName);
         });
-        test("Daily rounded hours aggregate segments once and distinguish same-name timers",()=>
+        test("Daily minutes aggregate segments once and distinguish same-name timers",()=>
         {
             var w=new Workspace();var t=new TimerRecord{Name="Same"};var other=new TimerRecord{Name="Same"};w.Timers.AddRange([t,other]);
             var start=new DateTimeOffset(2026,1,31,12,0,0,TimeSpan.Zero);
             for(int i=0;i<3;i++)t.Segments.Add(new Segment{Name=t.Name,Start=start.AddMinutes(i*10),End=start.AddMinutes(i*10+5),ElapsedTicks=TimeSpan.FromMinutes(5).Ticks});
             other.Segments.Add(new Segment{Name=other.Name,Start=start,End=start.AddMinutes(5),ElapsedTicks=TimeSpan.FromMinutes(5).Ticks});
             t.Segments.Add(new Segment{Name=t.Name,Start=start.AddDays(1),End=start.AddDays(1).AddMinutes(10),ElapsedTicks=TimeSpan.FromMinutes(10).Ticks});
-            var rows=ExportTable.Build(w,new(null,null),TimeZoneInfo.Utc);Equal(5,rows.Count);Equal(3,rows.Count(x=>x.DailyHours is not null));Equal(.50m,rows.Sum(x=>x.DailyHours??0));
-            Equal(.25m,rows.Single(x=>x.Portion.TimerId==t.Id&&x.Portion.Day==new DateOnly(2026,1,31)&&x.DailyHours is not null).DailyHours);
-            Equal(0m,rows.Single(x=>x.Portion.TimerId==other.Id).DailyHours);Equal(2,rows.Count(x=>x.DailyHours is null));
+            var rows=ExportTable.Build(w,new(null,null),TimeZoneInfo.Utc);Equal(3,rows.Count);Equal(30m,rows.Sum(x=>x.DailyMinutes));
+            Equal(15m,rows.Single(x=>x.TimerId==t.Id&&x.Day==new DateOnly(2026,1,31)).DailyMinutes);
+            Equal(5m,rows.Single(x=>x.TimerId==other.Id).DailyMinutes);Equal(true,rows.Where(x=>x.TimerId==t.Id).All(x=>x.TotalTicks==TimeSpan.FromMinutes(25).Ticks));
         });
-        test("Overnight export portions preserve exact allocation and short ID collisions",()=>
+        test("Daily minutes round only the summed day and retain tenths without quarter-hour rounding",()=>
+        {
+            var w=new Workspace();var t=new TimerRecord{Name="Tenths"};w.Timers.Add(t);var start=new DateTimeOffset(2026,2,1,12,0,0,TimeSpan.Zero);
+            for(int i=0;i<2;i++)t.Segments.Add(new(){Start=start.AddSeconds(i*10),End=start.AddSeconds(i*10+1.5),ElapsedTicks=TimeSpan.FromSeconds(1.5).Ticks});
+            t.Segments.Add(new(){Start=start.AddDays(1),MeasuredThrough=start.AddDays(1).AddSeconds(6),ElapsedTicks=TimeSpan.FromSeconds(6).Ticks});
+            var all=ExportTable.Build(w,new(null,null),TimeZoneInfo.Utc);Equal(.1m,all[0].DailyMinutes);Equal(.1m,all[1].DailyMinutes);Equal(TimeSpan.FromSeconds(9).Ticks,all[0].TotalTicks);
+            var stopped=ExportTable.Build(w,new(null,null,IncludeRunning:false),TimeZoneInfo.Utc);Equal(1,stopped.Count);Equal(TimeSpan.FromSeconds(3).Ticks,stopped[0].TotalTicks);
+        });
+        test("Overnight export preserves exact day allocation and range-independent overall total",()=>
         {
             var w=new Workspace();var t=new TimerRecord();w.Timers.Add(t);var start=new DateTimeOffset(2026,1,31,23,50,0,TimeSpan.Zero);
             t.Segments.Add(new Segment{Id=Guid.Parse("abcdef01-0000-0000-0000-000000000001"),Start=start,End=start.AddMinutes(20),ElapsedTicks=TimeSpan.FromMinutes(20).Ticks});
             t.Segments.Add(new Segment{Id=Guid.Parse("abcdef01-0000-0000-0000-000000000002"),Start=start.AddHours(2),MeasuredThrough=start.AddHours(2).AddMinutes(5),ElapsedTicks=TimeSpan.FromMinutes(5).Ticks});
-            var rows=ExportTable.Build(w,new(null,null),TimeZoneInfo.Utc);Equal(3,rows.Count);Equal(TimeSpan.FromMinutes(25).Ticks,rows.Sum(x=>x.Portion.Ticks));Equal(true,rows.All(x=>x.ShortIdCollision));Equal(true,rows[0].Status.Contains("partial segment"));
-            var clipped=ExportTable.Build(w,new(new DateOnly(2026,2,1),new DateOnly(2026,2,1)),TimeZoneInfo.Utc);Equal(2,clipped.Count);Equal(.25m,clipped.Sum(x=>x.DailyHours??0));Equal(1,clipped.Count(x=>x.DailyHours is null));Equal(start,clipped[0].Portion.ActualStart);
+            var rows=ExportTable.Build(w,new(null,null),TimeZoneInfo.Utc);Equal(2,rows.Count);Equal(TimeSpan.FromMinutes(25).Ticks,rows.Sum(x=>x.DailyTicks));Equal(3,rows.Sum(x=>x.Portions.Count));
+            var clipped=ExportTable.Build(w,new(new DateOnly(2026,2,1),new DateOnly(2026,2,1)),TimeZoneInfo.Utc);Equal(1,clipped.Count);Equal(15m,clipped[0].DailyMinutes);Equal(TimeSpan.FromMinutes(25).Ticks,clipped[0].TotalTicks);Equal(start,clipped[0].Portions[0].ActualStart);
         });
         test("Export modes ignore hidden filters and reject empty custom selection",()=>
         {
@@ -45,11 +53,12 @@ internal static class Feedback2Checks
             bool rejected=false;try{ExportDialog.Options(ExportMode.Custom,today,"","",[],true);}catch(ArgumentException){rejected=true;}Equal(true,rejected);
             rejected=false;try{ExportDialog.Options(ExportMode.Range,today,"2026-10-28","2026-10-27",[],true);}catch(ArgumentException){rejected=true;}Equal(true,rejected);
         });
-        test("Export headers, wrapped rows, fixed description width and numeric daily hours",()=>
+        test("Four-column export wraps descriptions and splits remaining page width 1 to 3",()=>
         {
             var w=new Workspace{Name="Workbook check"};var t=new TimerRecord();w.Timers.Add(t);var start=new DateTimeOffset(2026,1,31,12,0,0,TimeSpan.Zero);
             for(int i=0;i<3;i++)t.Segments.Add(new Segment{Name="=A1",Description=string.Join("\n",Enumerable.Repeat(new string('W',90),4)),Start=start.AddMinutes(i*6),End=start.AddMinutes(i*6+5),ElapsedTicks=TimeSpan.FromMinutes(5).Ticks});
-            string path=Path.Combine(artifacts,"notes2-export.xlsx");ExcelExport.Write(path,w,new(null,null));using var book=new XLWorkbook(path);var s=book.Worksheet("Recorded time");Equal(1,book.Worksheets.Count);Equal(9,s.ColumnsUsed().Count());Equal(4,s.RowsUsed().Count());Equal(45d,s.Column(4).Width);Equal(.25,s.Cell(2,2).GetDouble());Equal(true,s.Cell(3,2).IsEmpty());Equal(true,s.Cell(4,2).IsEmpty());Equal(false,s.Cell(2,3).HasFormula);Equal(8,s.Cell(2,9).GetString().Length);Equal(XLAlignmentHorizontalValues.Center,s.Cell(1,4).Style.Alignment.Horizontal);if(s.Row(2).Height<=80)throw new Exception($"Wrapped row height {s.Row(2).Height}");Equal("mmmm d, yyyy",s.Cell(2,5).Style.NumberFormat.Format);
+            t.Name="=A1";t.Description=t.Segments[0].Description;
+            string path=Path.Combine(artifacts,"notes2-export.xlsx");ExcelExport.Write(path,w,new(null,null));using var book=new XLWorkbook(path);var s=book.Worksheet("Recorded time");Equal(1,book.Worksheets.Count);Equal(4,s.ColumnsUsed().Count());Equal(4,s.RowsUsed().Count());Equal(s.Column(3).Width*3,s.Column(4).Width);Equal(15d,s.Cell(4,2).GetDouble());Equal("0.0",s.Cell(4,2).Style.NumberFormat.Format);Equal(false,s.Cell(4,3).HasFormula);Equal(XLAlignmentHorizontalValues.Center,s.Cell(1,4).Style.Alignment.Horizontal);if(s.Row(4).Height<=80)throw new Exception($"Wrapped row height {s.Row(4).Height}");Equal(1,s.PageSetup.PagesWide);
         });
         test("WAV decoder and alert playback ownership need no media player",()=>
         {
@@ -131,3 +140,4 @@ internal static class Feedback2Checks
         public void Dispose(){State=PlaybackState.Stopped;reader?.Join();Disposed=true;if(FailDispose)throw new IOException("Device disconnected");}
     }
 }
+

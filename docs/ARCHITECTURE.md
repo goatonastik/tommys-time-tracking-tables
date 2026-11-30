@@ -1,6 +1,6 @@
 # Architecture and source map
 
-Baseline: 0.5.3, inspected 2026-11-04. Windows desktop app written in C# with .NET 10 and WPF. It runs locally; GitHub and Claude are development services, not required app runtime services.
+Baseline: 0.7.0, updated 2026-11-30. Windows desktop app written in C# with .NET 10 and WPF. It runs locally; Timers run offline. GitHub is contacted only for the optional Update command; Claude is a development review service.
 
 ## Main flow
 
@@ -11,7 +11,7 @@ Baseline: 0.5.3, inspected 2026-11-04. Windows desktop app written in C# with .N
 | Domain | `TimersApp.Core/Models.cs` | Workspace, AppSettings, TimerRecord, Segment, IDs and serialized settings |
 | Time | `TimersApp.Core/TimerEngine.cs` | Start/stop, elapsed duration, checkpoint, recovery/sleep, start ordering |
 | Alerts | `TimersApp.Core/Alerts.cs` | Interval evaluation, active state, dismiss/snooze |
-| Reporting | `TimersApp.Core/Reports.cs`, `ExportTable.cs` | Date allocation/filtering, exact durations and rounded daily rows |
+| Reporting | `TimersApp.Core/Reports.cs`, `ExportTable.cs` | Date allocation/filtering, exact calendar-day allocation, overall totals and daily minutes |
 | Appearance | `TimersApp.Core/Appearance.cs`, `PopoutPlacementPolicy.cs` | Styles/presets and placement policy |
 | Main UI | `TimersApp.Desktop/MainWindow.xaml` and `MainWindow*.cs` | Commands, settings drafts, workspace switching, recovery, appearance |
 | Timer layout | `TimerCard.cs`, `TimerCardPresenter.cs`, `TimeReadout.cs`, `TimerSizing.cs`, `TimerGridPanel.cs` | Card measurement, digits, compact/list layout and scaling |
@@ -20,7 +20,9 @@ Baseline: 0.5.3, inspected 2026-11-04. Windows desktop app written in C# with .N
 | Portable data | `WorkspaceArchive.cs`, `AssetLibrary.cs` | Portable archives and managed image/audio files |
 | Editors | `StyleEditor.cs`, `BackgroundEditor.cs`, `ImageBackdrop.cs`, `EditorControls.cs` | Preview, image fitting, styles/fonts and controls |
 | Audio | `AlertAudio.cs`, `SoundCatalog.cs`, `StartupSoundSettings.cs` | Alert playback and separate global startup preference |
-| Export | `ExportDialog.cs`, `ExcelExport.cs` | Selection UI and ClosedXML spreadsheet output |
+| Export | `ExportDialog.cs`, `ExcelExport.cs`, `TimerPdf.cs`, `PdfExportDialog.cs` | Four-column workbook/CSV, timer snapshots and PDF/PNG preview/export |
+| Updates | `GitHubUpdates.cs`, `UpdatePackage.cs`, `UpdateWorker.cs`, `MainWindow.Update.cs` | GitHub releases, verified root ZIP, managed-file replacement, durable journal, recovery and relaunch |
+| Theme | `Theme.cs`, `TimersApp.Core/ApplicationColors.cs` | Application colors and white-on-dark default controls |
 
 Desktop paths in the table are relative to `src/TimersApp.Desktop/` unless stated otherwise.
 
@@ -45,3 +47,4 @@ Exit Discard restores the workspace-entry baseline. Autosaved current state must
 Desktop project references Microsoft.Data.Sqlite, SQLitePCLRaw, ClosedXML, NAudio.WinMM and NLayer; versions are in the csproj. Keep bundled third-party notices when publishing. Core has no WPF dependency.
 
 `tests/TimersApp.Tests/Program.cs` is a custom executable runner, not a conventional xUnit suite. It includes ManualClock-based timing checks and WPF checks in FeedbackChecks, Feedback2/3/4Checks, ReliabilityChecks and LayoutStressChecks. WPF renders are offscreen evidence and cannot establish physical-device behavior.
+

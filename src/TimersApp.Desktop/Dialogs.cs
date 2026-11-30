@@ -19,7 +19,7 @@ internal sealed class FormDialog : Window
         scroll = new ScrollViewer { Content = Fields, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         root.Children.Add(scroll); Content = root;
     }
-    public void Label(string text) => Fields.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 7), Foreground = Brushes.LightSteelBlue });
+    public void Label(string text) => Fields.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 7), Foreground = Brushes.White });
     public TextBox Text(string value, bool multiline = false)
     {
         var box = new TextBox { Text = value, AcceptsReturn = multiline, TextWrapping = TextWrapping.Wrap, MinHeight = multiline ? 75 : 0 };
@@ -31,7 +31,7 @@ internal sealed class FormDialog : Window
     }
     public ComboBox Select<T>(IEnumerable<T> items, T value)
     {
-        var box = new ComboBox { ItemsSource = items, SelectedItem = value, Padding = new Thickness(8), Foreground = Brushes.Black };
+        var box = new ComboBox { ItemsSource = items, SelectedItem = value, Padding = new Thickness(8), Foreground = Brushes.White };
         LabelControl(box); Fields.Children.Add(box); return box;
     }
     private void LabelControl(FrameworkElement control)

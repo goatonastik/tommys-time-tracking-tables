@@ -19,7 +19,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot enumerate tracked project files.' }
     # Explicit source selection excludes .tools, artifacts, credentials and binary assets.
     $files = @($tracked | Where-Object {
-        $_ -in @('AGENTS.md','SPECIFICATION.md','README.md','PROGRESS.md','STORE-RELEASE-PLAN.md','STORE-LISTING-DRAFT.md','build.ps1','publish.ps1','sdk.ps1','build-installer.ps1','build-store-package.ps1','review-claude.ps1','review/README.md','review/claude-review-prompt.md') -or
+        $_ -in @('AGENTS.md','SPECIFICATION.md','README.md','PROGRESS.md','STORE-RELEASE-PLAN.md','STORE-LISTING-DRAFT.md','build.ps1','publish.ps1','write-update-manifest.ps1','sdk.ps1','build-installer.ps1','build-store-package.ps1','review-claude.ps1','review/README.md','review/claude-review-prompt.md') -or
         ($_ -match '^installer/' -and $_ -match '\.(iss|md|txt)$') -or
         ($_ -match '^(src|tests)/' -and $_ -match '\.(cs|xaml|csproj)$') -or
         $_ -eq '.github/workflows/windows-build.yml'

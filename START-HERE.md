@@ -1,7 +1,8 @@
 # Tommy’s Time Tracking Tables — project handoff
 
 Prepared 2026-11-04 for continuing development without the original chat/account.
-Repository: https://github.com/goatonastik/tommys-time-tracking-tables (private).
+Repository: https://github.com/goatonastik/tommys-time-tracking-tables (now public).
+**Read [LOCAL-DEVELOPMENT-STATUS.md](LOCAL-DEVELOPMENT-STATUS.md) first for 0.7.0 work and release verification. The user approved the four-column spreadsheet layout and resumed GitHub publication on 2026-11-30. The older baseline below is historical.**
 Product name: **Tommy’s Time Tracking Tables**, also styled T⁴. Installer author: **Goatonastick**; GitHub username: **goatonastik**.
 
 ## Read first
@@ -39,3 +40,4 @@ Default personal data is `%LOCALAPPDATA%\TimersApp`. Never run tests against it 
 ## Keep this handoff current
 
 After a release or material fix, update this baseline, known issues, verification limits and evidence index. Keep old records dated and historical. If documentation conflicts with source, investigate and report the discrepancy; do not silently change established user behavior. Credentials and sign-ins must be reconnected on a new account/computer; they are deliberately absent here.
+

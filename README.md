@@ -4,17 +4,23 @@ A Windows 11 desktop stopwatch workspace built with C#, WPF, and .NET 10.
 
 ## Run on Windows 11 (64-bit Intel/AMD)
 
-Download the installer from [GitHub Releases](https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.5.3-preview) and run **Tommys-Time-Tracking-Tables-Setup-0.5.3.exe** to install this preview for your Windows account. Local builds place it under `artifacts/installer`. Setup adds a Start menu shortcut and offers an optional desktop shortcut. The runtime is included, and administrator access is not required. Save and close the app before installing again. Uninstalling preserves saved data. This preview is unsigned, so Windows may show an unknown-publisher warning.
+Download the installer from [GitHub Releases](https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.0-preview) and run **Tommys-Time-Tracking-Tables-Setup-0.7.0.exe** to install this preview for your Windows account. Local builds place it under `artifacts/installer`. Setup adds a Start menu shortcut and offers an optional desktop shortcut. The runtime is included, and administrator access is not required. Save and close the app before installing again. Uninstalling preserves saved data. This preview is unsigned, so Windows may show an unknown-publisher warning.
 
-The same release also offers **Tommys-Time-Tracking-Tables-win-x64.zip** as a portable build. Extract it and run `TommysTimeTrackingTables/TimersApp.exe`. It includes the runtime and uses the same local workspace data as the installer. Separate `.sha256` files are provided for both downloads.
+The same release also offers **Tommys-Time-Tracking-Tables-win-x64.zip** as a portable build. Extract it and run `TimersApp.exe`. It includes the runtime and uses the same local workspace data as the installer. Separate `.sha256` files are provided for both downloads.
 
 The installer also accepts Windows 10 22H2, the current test machine. Windows 11 remains the intended target; clean Windows 11 testing is still pending.
 
 Alternatively, use the portable package:
 
-Extract **Tommys-Time-Tracking-Tables-win-x64.zip**, open its **TommysTimeTrackingTables** folder, and double-click **TimersApp.exe**. Keep the extracted files together. The .NET runtime is included; no SDK or Excel installation is needed. This portable build does not install shortcuts or register file associations.
+Extract **Tommys-Time-Tracking-Tables-win-x64.zip**, double-click **TimersApp.exe**. Keep the extracted files together. The .NET runtime is included; no SDK or Excel installation is needed. This portable build does not install shortcuts or register file associations.
 
 From the source workspace, **Start Tommy's Time Tracking Tables.cmd** opens the standalone build when present, with a development-build fallback. This is a preview pending live interaction and clean-Windows validation. See `SPECIFICATION.md` for the agreed requirements and `PROGRESS.md` in the source workspace for verification status.
+
+## Updates and appearance
+
+The **Update** button checks this public GitHub repository. **Update and restart** saves current timers and a pre-update database backup, closes the app, downloads and verifies the ZIP, replaces application files and relaunches. Update downtime is excluded. The first updater-capable release must be installed manually; earlier versions cannot add the Update button themselves. Pre-update backups remain separately from automatic backup rotation. Interrupted replacements retain recovery files; follow any repair prompt before using a damaged installation.
+
+Application colors, native Windows color pickers, theme/image backgrounds and editable slider values are available in Appearance and Settings. Default app text is white against the dark theme; custom timer styles remain configurable.
 
 ## Available now
 
@@ -22,7 +28,7 @@ From the source workspace, **Start Tommy's Time Tracking Tables.cmd** opens the 
 - Independent named timers with optional descriptions and name suggestions.
 - Optional **Only allow one timer to run at once** in Settings, off by default. Starting another timer ends the previous timer's segment and begins the new one at the same recorded system time. Turning the option on while several timers run keeps the most recently started timer running.
 - Timer starts recorded in 0.5.3 or later keep their order across system clock changes and workspace recovery. Earlier saved segments lack an order number and use their recorded system start time as a fallback.
-- Start/stop/resume; exact running totals; rounded or combined totals.
+- Start/stop/resume; exact running totals and optional decimal hours, enabled with one decimal by default (two decimals optional).
 - Segment history with full system timestamps; reset and archive retain historical records.
 - The square growing-clock button opens Timer size and Default pop-out size sliders/percentages with optional linking. Application scale is in Settings; open pop-out windows keep their size.
 - Pop-out windows with shared timer state, clickable return badge/inward teal arrow, proportional time/play controls, context menus and always-on-top.
@@ -36,7 +42,7 @@ From the source workspace, **Start Tommy's Time Tracking Tables.cmd** opens the 
 - Interval color/flashing/audio alerts, WAV/MP3 playback with bundled open-source decoders, local Windows sound choices, custom sounds, dismiss and snooze (alerts disabled by default). No Windows Media Player installation is needed.
 - SQLite autosave, a Saved overlay, an optional compact status bar (off by default), recovery choices and save/discard/cancel exit dialog with optional remembered decision.
 - Sleep/resume handling with sleep time excluded by default; backup browser, damaged-database recovery and portable backups containing image/audio assets.
-- One Excel/CSV time table; Export all, Today, Date range or Custom timer selection. Exact segment/day details and original timestamps, with each timer's daily total rounded once to quarter-hour decimal hours.
+- Four-column Excel/CSV export: overall timer time (HH:MM:SS), daily minutes to one decimal, timer name and description. Calendar month/day headings; narrow numeric columns and a 1:3 name/description width split. Excel cell comments retain exact segment timestamps. Export all, Today, Date range or Custom timer selection. PDF/PNG export captures timer appearances with a grid preview, scaling, rows/columns, paper size and pagination.
 
 ## Data
 
@@ -48,13 +54,13 @@ Timer-name suggestions can be cleared together or individually. **Do not save na
 
 Startup sound is an app-wide preference saved on Apply; workspace Discard and workspace Reset to defaults do not undo it. Use its own Disable / reset control to clear it. Single-workspace portable backups do not include this global setting. Database snapshots retain its reference but do not embed managed asset files; retain the assets folder when moving the full database.
 
-On exit, Save keeps current changes; Discard restores the workspace from when you entered this workspace. Remember this decision is initially unchecked. Reset or archive preserves recorded history. Reports include segment/day details, with rounded daily hours on the first row for each timer/day; the other rounded cells are blank. Overnight portions retain original timestamps and identify allocation days. There are no subtotal rows or extra summary sheets. Filtering detail rows may hide the row carrying the rounded daily total.
+On exit, Save keeps current changes; Discard restores the workspace from when you entered this workspace. Remember this decision is initially unchecked. Reset or archive preserves recorded history. Overall exported totals include all retained runs (including before Reset) and recorded days for each timer, even outside a date filter. The overall value repeats on each day row and should not be summed. Daily minutes sum measured running segments before rounding once to a stored tenth of a minute. Date range, timer selection and running-snapshot filters apply to daily rows; disabling running snapshots also excludes them from overall totals. Excel preserves segment details in comments; exceptionally busy day comments disclose details omitted to stay within Excel limits, with complete history available in the app. CSV contains the four fields with day separator rows. Merged calendar headings intentionally prevent ordinary whole-sheet sorting/filtering.
 
 Development tests use `TIMERSAPP_DATA_DIR` to isolate their files under `artifacts/`. That environment variable is not required for normal use.
 
 ## Build and verification
 
-Run `./build.ps1` in PowerShell to build and run the 67-check verification suite. Run `./publish.ps1` to produce the self-contained Windows x64 folder and ZIP under `artifacts/release`. Both prefer the project-local .NET 10 SDK and otherwise use an installed .NET 10 SDK. A fresh checkout needs Windows and the .NET 10 SDK; generated files stay under ignored .tools and artifacts folders. Network access is needed when restoring missing packages.
+Run `./build.ps1` in PowerShell to build and run the 86-check verification suite. Run `./publish.ps1` to produce the self-contained Windows x64 folder and ZIP under `artifacts/release`. Both prefer the project-local .NET 10 SDK and otherwise use an installed .NET 10 SDK. A fresh checkout needs Windows and the .NET 10 SDK; generated files stay under ignored .tools and artifacts folders. Network access is needed when restoring missing packages.
 
 The suite covers independent timers, stopped/sleep gaps, duplicate starts, clock changes, reset/history preservation, name snapshots, rounding boundaries, crash recovery, date clipping, leap days, 23/25-hour daylight-saving days, active snapshots, atomic preferences, schema migration, damaged-database recovery, Excel totals/offsets, style inheritance/persistence, alerts/snooze, portable presets/backups, 50 active timers and offscreen WPF layout renders. The standalone app launches and exposes its controls through Windows accessibility. Accessible timer/readout names and dialog labels are checked offscreen; focus a timer and press Shift+F10 or the menu key to reach hidden controls. Live pointer interaction, audible playback, screen readers, mixed-DPI monitors and a clean Windows installation remain unverified.
 
@@ -76,3 +82,5 @@ The GitHub Actions workflow builds and tests on Windows, then uploads the portab
 ## Continuing development
 
 Read [START-HERE.md](START-HERE.md) for an account-independent handoff, architecture, decisions, known issues and release instructions.
+
+

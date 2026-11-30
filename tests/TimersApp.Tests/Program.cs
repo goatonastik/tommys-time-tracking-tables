@@ -3,6 +3,44 @@ using TimersApp.Core;
 using TimersApp.Desktop;
 using System.IO;
 
+if(args.Length==5&&args[0]=="--prepare-updater-smoke")
+{
+    foreach(string path in args.Skip(1))if(!Path.GetFullPath(path).StartsWith(Path.GetFullPath("artifacts")+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new Exception("Smoke paths must stay in artifacts");
+    string zip=Path.GetFullPath(args[4]);var release=new GitHubRelease("0.7.1","v0.7.1-preview",$"https://github.com/{GitHubUpdates.Repository}/releases/download/v0.7.1-preview/{GitHubUpdates.ZipName}",UpdatePackage.Hash(zip),new FileInfo(zip).Length);
+    Console.WriteLine(UpdateWorker.Prepare(args[1],args[2],release,args[3]));return 0;
+}
+
+if(args.Length==1&&args[0]=="--download-updater-smoke")
+{
+    var release=GitHubUpdates.Check(new Version(0,0,0)).GetAwaiter().GetResult()??throw new Exception("No public Windows release to test");
+    string folder=Path.GetFullPath("artifacts/updater-smoke");Directory.CreateDirectory(folder);string path=Path.Combine(folder,"github-download-"+Guid.NewGuid().ToString("N")+".zip");
+    GitHubUpdates.Download(release,path,new Progress<string>(),CancellationToken.None).GetAwaiter().GetResult();
+    string digest=UpdatePackage.Hash(path);if(!digest.Equals(release.Sha256,StringComparison.OrdinalIgnoreCase))throw new Exception("Live GitHub download failed checksum");
+    File.WriteAllText(Path.Combine(folder,"github-download-result.json"),System.Text.Json.JsonSerializer.Serialize(new{release.Version,release.Tag,Bytes=new FileInfo(path).Length,SHA256=digest,Path=path}));
+    Console.WriteLine("Public GitHub ZIP downloaded and SHA-256 verified: "+release.Version);return 0;
+}
+
+if(args.Length==1&&args[0]=="--check-github-updates")
+{
+    var available=GitHubUpdates.Check(typeof(MainWindow).Assembly.GetName().Version!).GetAwaiter().GetResult();
+    Console.WriteLine(available is null?"Public GitHub release feed is reachable; no newer compatible version is published.":"Public GitHub update available: "+available.Version);return 0;
+}
+
+if(args.Length==2&&args[0]=="--crash-update-apply")
+{
+    var spec=System.Text.Json.JsonSerializer.Deserialize<string[]>(File.ReadAllText(args[1]))!;
+    foreach(string path in spec.Take(3))if(!Path.GetFullPath(path).StartsWith(Path.GetFullPath("artifacts")+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new Exception("Fault test must stay inside artifacts");
+    UpdatePackage.Apply(spec[0],spec[1],spec[2],afterReplace:count=>{if(count==int.Parse(spec[3]))Environment.Exit(77);});return 1;
+}
+
+if(args.Length==2&&args[0]=="--verify-updater-smoke")
+{
+    string data=Path.GetFullPath(args[1]);if(!data.StartsWith(Path.GetFullPath("artifacts")+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new Exception("Smoke data must stay in artifacts.");
+    var saved=new WorkspaceStore(data).Load()??throw new Exception("Missing smoke workspace");
+    var record=saved.Timers.Single();if(record.Name!="Retain this timer"||record.Segments.Sum(s=>s.ElapsedTicks)!=TimeSpan.FromMinutes(10).Ticks||File.ReadAllText(Path.Combine(data,"user-asset.txt"))!="preserve-me")throw new Exception("Updater lost timer data or assets");
+    Console.WriteLine("Verified timer, exact elapsed time, and user asset after process update.");return 0;
+}
+
 var failures = new List<string>();
 int passed = 0;
 void Test(string name, Action action)
@@ -160,7 +198,7 @@ Test("SQLite roundtrip, baseline isolation, and backup", () =>
 Test("Workbook contains one table and numeric exact durations", () =>
 {
     var path=Path.Combine(artifacts,"calendar.xlsx");ExcelExport.Write(path,reportWorkspace,new(null,null));using var book=new XLWorkbook(path);var sheet=book.Worksheet("Recorded time");
-    Equal(1,book.Worksheets.Count);Equal(TimeSpan.FromMinutes(20).Ticks,sheet.RowsUsed().Skip(1).Sum(row=>row.Cell(1).GetTimeSpan().Ticks));Equal("[h]:mm:ss",sheet.Cell(2,1).Style.NumberFormat.Format);Equal(45d,sheet.Column(4).Width);
+    Equal(1,book.Worksheets.Count);Equal(TimeSpan.FromMinutes(20).Ticks,sheet.RowsUsed().Where(row=>row.Cell(2).DataType==XLDataType.Number).Sum(row=>(long)Math.Round(row.Cell(2).GetDouble()*TimeSpan.TicksPerMinute)));Equal("[hh]:mm:ss",sheet.Cell(4,1).Style.NumberFormat.Format);Equal(sheet.Column(3).Width*3,sheet.Column(4).Width);
 });
 Test("Elapsed units roll up hidden units and never introduce months", () =>
 {
@@ -213,9 +251,9 @@ Test("One-shot alerts do not rearm after dismiss", () =>
     var a = new AlertSettings { Enabled = true, Repeat = false, IntervalSeconds = 10 }; var s = new AlertState { LastInterval = 3 }; var now = DateTimeOffset.UtcNow;
     Equal(true, Alerts.Evaluate(a, s, TimeSpan.FromSeconds(40), now, true)); Alerts.Dismiss(s); Equal(false, Alerts.Evaluate(a, s, TimeSpan.FromSeconds(90), now, true));
 });
-ReliabilityChecks.Run(Test, artifacts);
+UpdaterChecks.Run(Test, artifacts);ReliabilityChecks.Run(Test, artifacts);
 FeedbackChecks.Run(Test, artifacts);
-Feedback2Checks.Run(Test, artifacts);
+Feedback2Checks.Run(Test, artifacts);ExcelLayoutChecks.Run(Test, artifacts);
 Feedback3Checks.Run(Test, artifacts);
 Feedback4Checks.Run(Test, artifacts);
 Test("Render workspace with three independent timer cards", () =>
@@ -338,7 +376,7 @@ Test("Render workspace with three independent timer cards", () =>
             window.Engine.Stop(uiFirst);window.Engine.Workspace.Timers.Remove(uiFirst);window.Engine.Workspace.Timers.Remove(uiSecond);
             window.Engine.Workspace.Settings.OnlyOneTimerAtATime=false;window.RefreshWorkspaceView();
             Feedback3Checks.Settings(window,artifacts);
-            Feedback4Checks.Windows(window,artifacts);Feedback2Checks.LiveWindows(window);
+            Test("Update close saves despite Discard and resumes without downtime",()=>UpdaterChecks.Windows(artifacts));AppearanceUpdateChecks.Run(window);Test("PDF captured timers, preview, scale and pagination",()=>PdfChecks.Run(window,artifacts));Feedback4Checks.Windows(window,artifacts);Feedback2Checks.LiveWindows(window);
         }
         catch (Exception ex) { error = ex; }
     });
@@ -357,3 +395,4 @@ sealed class ManualClock : TimeProvider
     public void Advance(int seconds) { utc = utc.AddSeconds(seconds); timestamp += TimeSpan.FromSeconds(seconds).Ticks; }
     public void ShiftWallClock(int seconds) => utc = utc.AddSeconds(seconds);
 }
+

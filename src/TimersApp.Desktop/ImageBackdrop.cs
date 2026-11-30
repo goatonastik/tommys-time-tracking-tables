@@ -18,6 +18,7 @@ internal static class Visuals
 internal sealed class ImageBackdrop : FrameworkElement
 {
     private static readonly Dictionary<string, WeakReference<BitmapSource>> images = [];
+    public string ThemeResource { get; set; } = "PanelBackground";
     private BackgroundStyle style = new();
     private BitmapSource? bitmap;
     private string? loadedPath;
@@ -35,7 +36,7 @@ internal sealed class ImageBackdrop : FrameworkElement
     }
     public void Update(BackgroundStyle value)
     {
-        string nextKey=$"{value.Color}|{value.ImagePath}|{value.Fit}|{value.AnchorX:R}|{value.AnchorY:R}|{value.Zoom:R}|{value.ImageOpacity:R}|{value.CropX:R}|{value.CropY:R}|{value.CropWidth:R}|{value.CropHeight:R}";
+        string nextKey=$"{value.UseThemeColor}|{value.Color}|{value.ImagePath}|{value.Fit}|{value.AnchorX:R}|{value.AnchorY:R}|{value.Zoom:R}|{value.ImageOpacity:R}|{value.CropX:R}|{value.CropY:R}|{value.CropWidth:R}|{value.CropHeight:R}";
         if(appearanceKey==nextKey)return;appearanceKey=nextKey;
         style = value;
         string key = $"{value.CropX:R},{value.CropY:R},{value.CropWidth:R},{value.CropHeight:R}";
@@ -63,7 +64,7 @@ internal sealed class ImageBackdrop : FrameworkElement
     }
     protected override void OnRender(DrawingContext dc)
     {
-        dc.DrawRectangle(Visuals.Brush(style.Color), null, new Rect(RenderSize));
+        dc.DrawRectangle(style.UseThemeColor ? (Brush)FindResource(ThemeResource) : Visuals.Brush(style.Color), null, new Rect(RenderSize));
         if (bitmap is null || ActualWidth <= 0 || ActualHeight <= 0) return;
         dc.PushClip(new RectangleGeometry(new Rect(RenderSize))); dc.PushOpacity(Math.Clamp(style.ImageOpacity, 0, 1));
         double iw = bitmap.PixelWidth * 96 / bitmap.DpiX, ih = bitmap.PixelHeight * 96 / bitmap.DpiY;

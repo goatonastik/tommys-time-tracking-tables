@@ -1,3 +1,4 @@
+#requires -Version 7.0
 . (Join-Path $PSScriptRoot 'sdk.ps1')
 $output = Join-Path $PSScriptRoot 'artifacts\release\TommysTimeTrackingTables'
 Push-Location $PSScriptRoot
@@ -40,5 +41,10 @@ try {
         New-Item -ItemType Directory -Path $destination -Force | Out-Null
         Get-ChildItem -LiteralPath $package -Recurse -File | Where-Object { $_.Name -match '^(license|copying|notice|third.party)' -or $_.Extension -eq '.nuspec' } | Copy-Item -Destination $destination -Force
     }
-    Compress-Archive -LiteralPath $output -DestinationPath $zipPath
+    Get-ChildItem -LiteralPath $output -File -Recurse -Filter '*.pdb' | ForEach-Object { Remove-Item -LiteralPath $_.FullName }
+    & (Join-Path $PSScriptRoot 'write-update-manifest.ps1') -Folder $output
+    # Root contents are directly inside the ZIP, as required by the updater and project preferences.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::CreateFromDirectory($output,$zipPath,[IO.Compression.CompressionLevel]::Optimal,$false)
+    ((Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash+'  '+[IO.Path]::GetFileName($zipPath)) | Set-Content -LiteralPath ($zipPath+'.sha256') -Encoding ascii
 } finally { Pop-Location }

@@ -10,17 +10,17 @@ using TimersApp.Core;
 namespace TimersApp.Desktop;
 internal static class BackgroundEditor
 {
-    public static BackgroundStyle? Edit(Window owner, BackgroundStyle original, AssetLibrary assets)
+    public static BackgroundStyle? Edit(Window owner, BackgroundStyle original, AssetLibrary assets, bool application = false)
     {
         var draft = Appearance.Copy(original);
         var d = new FormDialog(owner, "Background image and position", 940);
         var preview = new ImageBackdrop { Width = 350, Height = 230, Cursor = Cursors.Hand };
         var crop = new CropSelector { Width = 350, Height = 230 };
         var right = new StackPanel { Margin = new Thickness(8, 24, 20, 0) };
-        right.Children.Add(new TextBlock { Text = "BACKGROUND PREVIEW · drag to position", Foreground = Brushes.LightSteelBlue, Margin = new Thickness(0, 0, 0, 10) }); right.Children.Add(preview);
-        right.Children.Add(new TextBlock { Text = "CROP · drag a rectangle over the source image", Foreground = Brushes.LightSteelBlue, Margin = new Thickness(0, 20, 0, 10) }); right.Children.Add(crop); d.Preview(right, 380);
-        d.Label("Background color"); var color = d.Text(draft.Color);
-        var fileLabel = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.LightSteelBlue, Margin = new Thickness(0, 12, 0, 8) }; d.Fields.Children.Add(fileLabel);
+        right.Children.Add(new TextBlock { Text = "BACKGROUND PREVIEW · drag to position", Foreground = Brushes.White, Margin = new Thickness(0, 0, 0, 10) }); right.Children.Add(preview);
+        right.Children.Add(new TextBlock { Text = "CROP · drag a rectangle over the source image", Foreground = Brushes.White, Margin = new Thickness(0, 20, 0, 10) }); right.Children.Add(crop); d.Preview(right, 380);
+        var theme = new RadioButton { Content="Use theme color", IsChecked=draft.ImagePath is null, GroupName="BackgroundMode", Margin=new Thickness(0,8,0,8) }; var custom = new RadioButton { Content="Use custom image", IsChecked=!(draft.ImagePath is null), GroupName="BackgroundMode", Margin=new Thickness(0,0,0,8) }; d.Fields.Children.Add(theme); d.Fields.Children.Add(custom); string? selectedImage=draft.ImagePath;
+        var fileLabel = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, Margin = new Thickness(0, 12, 0, 8) }; d.Fields.Children.Add(fileLabel);
         var browse = new Button { Content = "Choose image…" }; var remove = new Button { Content = "Remove image", Margin = new Thickness(0, 8, 0, 0) }; d.Fields.Children.Add(browse); d.Fields.Children.Add(remove);
         d.Label("Image sizing"); var fit = d.Select(Enum.GetValues<ImageFit>(), draft.Fit);
         d.Label("Image anchor"); string[] anchors = ["Top left", "Top center", "Top right", "Center left", "Center", "Center right", "Bottom left", "Bottom center", "Bottom right", "Custom"];
@@ -30,25 +30,25 @@ internal static class BackgroundEditor
         d.Label("Zoom (10–800%)"); var zoom = Slider(d, draft.Zoom * 100, 10, 800);
         d.Label("Image opacity (0–100%)"); var opacity = Slider(d, draft.ImageOpacity * 100, 0, 100);
         var reset = new Button { Content = "Reset crop and positioning", Margin = new Thickness(0, 16, 0, 0) }; d.Fields.Children.Add(reset);
-        var error = new TextBlock { Foreground = Brushes.Salmon, TextWrapping = TextWrapping.Wrap }; d.Fields.Children.Add(error);
+        var error = new TextBlock { Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap }; d.Fields.Children.Add(error);
         void Refresh()
         {
-            if (Visuals.ValidColor(color.Text)) { draft.Color = color.Text; error.Text = ""; } else error.Text = "Enter a valid background color.";
+            draft.UseThemeColor=true; draft.ImagePath=theme.IsChecked==true?null:selectedImage; error.Text=""; browse.IsEnabled=remove.IsEnabled=custom.IsChecked==true;
             draft.Fit = (ImageFit)fit.SelectedItem; draft.AnchorX = x.Value / 100; draft.AnchorY = y.Value / 100; draft.Zoom = zoom.Value / 100; draft.ImageOpacity = opacity.Value / 100;
-            preview.Update(draft); crop.Update(draft); fileLabel.Text = draft.ImagePath is null ? "No image selected" : Path.GetFileName(draft.ImagePath);
+            preview.ThemeResource=application?"WindowBackground":"PanelBackground"; preview.Update(draft); crop.Update(draft); fileLabel.Text = draft.ImagePath is null ? "No image selected" : Path.GetFileName(draft.ImagePath);
             if (preview.ImageError is not null) error.Text = "Image could not be loaded. Choose another image. " + preview.ImageError;
         }
-        color.TextChanged += (_, _) => Refresh(); fit.SelectionChanged += (_, _) => Refresh();
+        theme.Checked += (_, _) => Refresh(); custom.Checked += (_, _) => Refresh(); fit.SelectionChanged += (_, _) => Refresh();
         foreach (var slider in new[] { x, y, zoom, opacity }) slider.ValueChanged += (_, _) => Refresh();
         anchor.SelectionChanged += (_, _) => { int i = anchor.SelectedIndex; if (i < 0 || i > 8) return; x.Value = i % 3 * 50; y.Value = i / 3 * 50; Refresh(); };
         browse.Click += (_, _) =>
         {
             var open = new OpenFileDialog { Filter = "Image files|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff" };
             if (open.ShowDialog(d) != true) return;
-            try { draft.ImagePath = assets.Import(open.FileName, true); draft.CropX = draft.CropY = 0; draft.CropWidth = draft.CropHeight = 1; Refresh(); }
+            try { selectedImage = assets.Import(open.FileName, true); draft.CropX = draft.CropY = 0; draft.CropWidth = draft.CropHeight = 1; Refresh(); }
             catch (Exception ex) { MessageBox.Show(d, ex.Message, "Could not import image"); }
         };
-        remove.Click += (_, _) => { draft.ImagePath = null; Refresh(); };
+        remove.Click += (_, _) => { selectedImage = null; Refresh(); };
         reset.Click += (_, _) => { draft.CropX = draft.CropY = 0; draft.CropWidth = draft.CropHeight = 1; x.Value = y.Value = 50; zoom.Value = 100; Refresh(); };
         crop.CropChanged += () => { draft.CropX = crop.Selection.X; draft.CropY = crop.Selection.Y; draft.CropWidth = crop.Selection.Width; draft.CropHeight = crop.Selection.Height; preview.Update(draft); };
         Point? drag = null;
@@ -63,17 +63,13 @@ internal static class BackgroundEditor
         preview.MouseLeftButtonUp += (_, _) => { drag = null; preview.ReleaseMouseCapture(); };
         preview.LostMouseCapture += (_, _) => drag = null;
         preview.MouseWheel += (_, e) => { zoom.Value += e.Delta > 0 ? 10 : -10; e.Handled = true; };
-        d.Actions(("Apply background", () => { if (Visuals.ValidColor(color.Text) && preview.ImageError is null) d.DialogResult = true; }), ("Cancel", () => d.Close()));
+        d.Actions(("Apply background", () => { if (custom.IsChecked==true && selectedImage is null) {error.Text="Choose an image or use theme color.";return;} if (preview.ImageError is null) d.DialogResult = true; }), ("Cancel", () => d.Close()));
         Refresh(); return d.ShowDialog() == true ? draft : null;
     }
-    private static Slider Slider(FormDialog d, double value, double min, double max)
+    private static NumberSlider Slider(FormDialog d, double value, double min, double max)
     {
-        var panel = new DockPanel(); var number = new TextBox { Width = 64, Text = value.ToString("0.##"), Margin = new Thickness(10, 0, 0, 0) };
-        DockPanel.SetDock(number, Dock.Right); panel.Children.Add(number);
-        var slider = new Slider { Minimum = min, Maximum = max, Value = value, VerticalAlignment = VerticalAlignment.Center };
-        panel.Children.Add(slider); d.Fields.Children.Add(panel);
-        slider.ValueChanged += (_, _) => number.Text = slider.Value.ToString("0.##");
-        number.LostKeyboardFocus += (_, _) => { if (double.TryParse(number.Text, out var n) && double.IsFinite(n)) slider.Value = Math.Clamp(n, min, max); number.Text = slider.Value.ToString("0.##"); };
+        var caption=d.Fields.Children.OfType<TextBlock>().Last(); d.Fields.Children.Remove(caption);
+        var slider=new NumberSlider(caption.Text,min,max,value,1); d.Fields.Children.Add(slider);
         return slider;
     }
 }

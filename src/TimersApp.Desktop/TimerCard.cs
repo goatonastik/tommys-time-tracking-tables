@@ -44,6 +44,7 @@ internal sealed class TimerCard : Border
     private readonly TextBlock separator = new() { Text=" — " };
     private bool? horizontalLayout;
     internal bool IsList => !popout && !preview && host.Engine.Workspace.Settings.ListLayout;
+    internal Guid TimerId => timer.Id;
     internal double DigitHeight => readout.ActualHeight;
     internal bool HorizontalPresentation => horizontalLayout==true;
     internal bool ControlsVisible => start.Visibility==Visibility.Visible;
@@ -201,7 +202,7 @@ internal sealed class TimerCard : Border
         var total=preview?TimeSpan.FromSeconds(4120.375):host.Engine.Total(timer);
         bool active=!preview&&timer.Alert.Enabled&&timer.AlertState.Active;
         var color=active&&timer.Alert.ChangeColor?Visuals.Brush(timer.Alert.Color):text;
-        string value=settings.TotalDisplay==TotalDisplay.Rounded?Duration.HoursText(total,settings.RoundMinutes):Appearance.Format(total,style);
+        string value=Appearance.Format(total,style);
         digits.Update(value,style,color);digits.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
         double ratio=digits.DesiredSize.Width/Math.Max(1,digits.DesiredSize.Height);
         double target=popout?Math.Clamp(style.FontSize,24,120):horizontal?Math.Clamp(style.FontSize*TimerSizing.LogicalScale(settings),24,120):Math.Max(24,Math.Min(style.FontSize*TimerSizing.LogicalScale(settings),Math.Max(24,w-padding*2-(style.ShowControls?38:0))/Math.Max(.1,ratio)));
@@ -212,11 +213,11 @@ internal sealed class TimerCard : Border
         start.Visibility=Visible(style.ShowControls);start.Background=Brushes.Transparent;start.Foreground=timer.IsRunning?Brushes.OrangeRed:Brushes.LimeGreen;
         start.Content=timer.IsRunning?"■":"▶";start.FontSize=Math.Clamp(target*.75,18,48);start.Padding=new Thickness(2);start.Margin=new Thickness(0,0,2,0);start.MinWidth=32;start.MinHeight=32;start.VerticalAlignment=VerticalAlignment.Center;
         start.ToolTip=timer.IsRunning?"Stop timer":"Start timer";AutomationProperties.SetName(start,timer.IsRunning?"Stop timer":"Start timer");AutomationProperties.SetAutomationId(start,"TimerToggle");
-        rounded.Text=Duration.HoursText(total,settings.RoundMinutes);rounded.ToolTip=$"Hours, rounded to nearest {settings.RoundMinutes} minutes";rounded.Foreground=text;rounded.FontSize=horizontal?18:14;
-        rounded.Visibility=Visible(style.ShowTotal&&settings.TotalDisplay==TotalDisplay.Both);
+        rounded.Text=Appearance.DecimalHours(total,settings.DecimalPlaces);rounded.ToolTip="Elapsed time in decimal hours";rounded.Foreground=text;rounded.FontSize=horizontal?18:14;
+        rounded.Visibility=Visible(style.ShowTotal&&settings.ShowDecimalHours);
         bool popped=!popout&&host.IsPoppedOut(timer);
-        state.Text=active?"◉ ALERT":"";state.Foreground=accent;state.Margin=new Thickness(0,0,0,3);state.Visibility=Visible(style.ShowStatus&&active);
-        poppedBadge.Visibility=Visible(style.ShowStatus&&popped);poppedBadge.Foreground=(Brush)FindResource("Accent");poppedBadge.Background=Brushes.Transparent;
+        state.Text=active?"◉ ALERT":"";state.Foreground=Brushes.White;state.Margin=new Thickness(0,0,0,3);state.Visibility=Visible(style.ShowStatus&&active);
+        poppedBadge.Visibility=Visible(style.ShowStatus&&popped);poppedBadge.Foreground=Brushes.White;poppedBadge.Background=Brushes.Transparent;
         bool detached=popout||popped;popoutButton.Content=detached?"↙":"↗";popoutButton.Foreground=detached?(Brush)FindResource("Accent"):text;
         popoutButton.ToolTip=detached?"Return to workspace":"Pop out timer";AutomationProperties.SetName(popoutButton,(string)popoutButton.ToolTip);
         bool compact=popout&&!wide&&h<150;
