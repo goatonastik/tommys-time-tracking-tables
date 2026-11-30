@@ -1,3 +1,8 @@
+# 0.7.0 preview published — 2026-11-30
+
+Published https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.0-preview from source09551d4f3fbddaaad99140cb5f8c2d53855afca4. Both prior histories preserved; no force push. User supplied/confirmed the four-column report and resumed publication. Includes GitHub updater, decimal hours, appearance controls, PDF/PNG preview/export and calendar-day minutes. All86 checks pass; final Claude export review found no confirmed arithmetic/data-loss/medium defect. Windows CI46539206140 passed. Exact packaged0.7.0.0 launched/responded/closed normally with isolated data and437 manifest files verified. All5 uploaded asset sizes/digests verified; a public ZIP downloaded through actual updater code matched the local tested package. Installer SHA25651982013A3EB4A26BD47A96ADB111ADB5A716CC6DCA8DB944229B0339C3EF6B4; ZIP SHA256901CAB98247F15EA08903FD0CBE75DACF8713ECDD2324B0D49D65BA92A03F169. Verified copies under C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\0.7.0 (Portable contains runnable app). Signing/Store remain paused; clean Windows11 installation/upgrade and native Excel visual validation remain pending. Start at LOCAL-DEVELOPMENT-STATUS.md and docs/evidence/0.7.0-release.json. Earlier entries below are historical.
+
+---
 # Twelve-timer layout inspection — 2026-10-28
 
 Added a repeatable twelve-timer grid/list render test with eight size/scale cases. All 61 checks passed; NuGet advisory fetch emitted NU1900 because the service was unreachable. The offscreen screenshots and measured report show list metadata loss at 480 px, avoidable long-title ellipsis at 1220 px, widespread single-line description ellipsis at 760 px, narrow-list horizontal scrolling from the extended readout, and grid unused-width/unequal-row gaps. Complete reproduction steps and limits: `LAYOUT-STRESS-REPORT.md`. App production code and 0.5.1 release unchanged. Read-only Claude review attempt failed ECONNREFUSED.
@@ -225,3 +230,4 @@ The 0.5.2 review initially failed with `ECONNREFUSED` despite active Claude Pro 
 # Account-independent project handoff
 
 2026-11-04: Added START-HERE and four development reference documents, preserved selected 0.5.3 release evidence, and marked superseded checkpoint entries historical. Documentation/source references checked; application code and release assets unchanged. No fresh app build or Claude code review was needed for this documentation-only update.
+

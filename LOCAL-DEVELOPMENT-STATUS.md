@@ -1,6 +1,6 @@
 # Development and release status — 0.7.0
 
-Updated 2026-11-30. Read this before continuing from START-HERE. The source repository is now **public**; the user confirmed visibility and the app's unauthenticated GitHub release-feed/download test succeeded. Latest recorded published app remains **v0.5.3-preview**. The 0.7.0 release is being verified and prepared; see the release evidence section before treating it as published.
+Updated 2026-11-30. Read this before continuing from START-HERE. The source repository is now **public**; the user confirmed visibility and the app's unauthenticated GitHub release-feed/download test succeeded. **v0.7.0-preview is published** at https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.0-preview. Source commit 09551d4f3fbddaaad99140cb5f8c2d53855afca4 preserves both Git histories.
 
 ## Publication authorized
 
@@ -34,7 +34,7 @@ Completed/abandoned job folders are eligible for cleanup after a day when target
 
 ## Packaging and tests
 
-`publish.ps1` now requires PowerShell 7, removes symbols from the generated publish folder, runs `write-update-manifest.ps1`, creates a root-level ZIP via ZipFile and emits its adjacent SHA-256 file. Generate the manifest after any future app-binary signing. `update-files.json` must be included byte-for-byte in installer and ZIP; the source Inno recipe already includes it. Per-user installed DisplayVersion is refreshed only when its InstallLocation matches the updated folder. Official packages are being rebuilt for this release.
+`publish.ps1` now requires PowerShell 7, removes symbols from the generated publish folder, runs `write-update-manifest.ps1`, creates a root-level ZIP via ZipFile and emits its adjacent SHA-256 file. Generate the manifest after any future app-binary signing. `update-files.json` must be included byte-for-byte in installer and ZIP; the source Inno recipe already includes it. Per-user installed DisplayVersion is refreshed only when its InstallLocation matches the updated folder. Official portable and installer packages were rebuilt, tested and published for this release.
 
 Current test/evidence entry points (ignored locally):
 
@@ -48,12 +48,15 @@ Current test/evidence entry points (ignored locally):
 
 Tests use isolated folders. Fault subprocesses exit after every replacement step and then verify restoration; locked files, unsafe archives, stale/foreign/late-ready/locked-journal recovery, atomic job rewrites, null/unknown journals, backup retention and job cleanup are covered. Real binaries test recovery validation against hash tampering, missing files and version mismatch. The process smoke used a predownloaded local test ZIP; actual GitHub download was tested separately. Earlier hidden-parent runs needed termination; the last actual-Prepare run closed both processes normally. Actual save/close/backup acknowledgement and no-downtime resume were tested separately in WPF. The process fixtures predate the final journal/escape refinements, which have regression tests. Do not describe this as a full live GitHub release deployment or a safety certification.
 
-Known limits: the recovery escape dialog branches and injected failure through the actual helper UI have not been manually exercised. Missing/unreadable job metadata is treated as stale rather than blocking ordinary startup; manual repair may be needed if temporary recovery files are removed during replacement. Recovery validation intentionally rejects even edited manifest-owned documentation. New files were exposed to Claude using the alternate Git index `artifacts/updater-review.index`; the review used an alternate index before publication was authorized. Source is now being committed with both histories preserved.
+Known limits: the recovery escape dialog branches and injected failure through the actual helper UI have not been manually exercised. Missing/unreadable job metadata is treated as stale rather than blocking ordinary startup; manual repair may be needed if temporary recovery files are removed during replacement. Recovery validation intentionally rejects even edited manifest-owned documentation. New files were exposed to Claude using the alternate Git index `artifacts/updater-review.index`; the review used an alternate index before publication was authorized. Source was committed with both histories preserved.
 
 ## Release verification
 
 Final spreadsheet build: `artifacts/excel-release-build-verified.log`, 86 passed and 0 failed. Read-only Claude review `artifacts/claude-reviews/20261130-164006-130/review.md` found no confirmed arithmetic, data-loss or medium-severity defect in the final export corrections. Generated example `artifacts/Tommys-Time-Tracking-Tables-Export-Example.xlsx` verified 12 timers/24 rows/two months/four columns, round-trip widths and print settings. New test timestamps were subsequently set to local noon to avoid a UTC+12 calendar-boundary dependency noted in review.
 
-Final portable and installer packaging passed. `artifacts/release-0.7.0-smoke-final.json` records exact packaged executable 0.7.0.0 launch/respond/normal close with exit 0, timer data/asset preservation and all 437 manifest hashes verified. Network-enabled NuGet direct/transitive advisory query reported no listed vulnerable packages (`artifacts/release-0.7.0-audit.json`). Clean Windows 11 installation/upgrade, native Excel rendering, recovery escape UI and signing remain unverified/paused as described above. GitHub source/CI and asset publication are the next steps.
+Final portable and installer packaging passed. `artifacts/release-0.7.0-smoke-final.json` records exact packaged executable 0.7.0.0 launch/respond/normal close with exit 0, timer data/asset preservation and all 437 manifest hashes verified. Network-enabled NuGet direct/transitive advisory query reported no listed vulnerable packages (`artifacts/release-0.7.0-audit.json`). Clean Windows 11 installation/upgrade, native Excel rendering, recovery escape UI and signing remain unverified/paused as described above. GitHub source and release publication completed. Windows CI passed: https://github.com/goatonastik/tommys-time-tracking-tables/actions/runs/46539206140. All five uploaded asset sizes/digests match local output. A fresh public ZIP download through the actual updater also matched SHA-256 `901CAB98247F15EA08903FD0CBE75DACF8713ECDD2324B0D49D65BA92A03F169` (`artifacts/release-0.7.0-public-download.json`). Installer SHA-256 `51982013A3EB4A26BD47A96ADB111ADB5A716CC6DCA8DB944229B0339C3EF6B4`.
+
+Verified local publication: `C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\0.7.0\`, including installer, portable ZIP, checksums, example workbook and the runnable `Portable` directory (437 manifest files verified). The source-root Start command now selects the newly published 0.7.0 folder. Signing remains paused and no installation over the user's normal app was performed.
+
 
 
