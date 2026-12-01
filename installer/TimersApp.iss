@@ -1,5 +1,5 @@
 #define AppName "Tommy's Time Tracking Tables"
-#define AppVersion "0.7.0"
+#define AppVersion "0.7.1"
 #define SourceRoot AddBackslash(SourcePath) + "..\artifacts\release\TommysTimeTrackingTables"
 
 [Setup]
@@ -18,7 +18,7 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\TimersApp.exe
 SetupIconFile=..\src\TimersApp.Desktop\Resources\T4.ico
 OutputDir=..\artifacts\installer
-OutputBaseFilename=Tommys-Time-Tracking-Tables-Setup-0.7.0
+OutputBaseFilename=Tommys-Time-Tracking-Tables-Setup-0.7.1
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -42,3 +42,4 @@ Filename: "{app}\TimersApp.exe"; Description: "Open {#AppName}"; Flags: nowait p
 
 ; Workspace data is stored separately in %LOCALAPPDATA%\TimersApp.
 ; Deliberately no UninstallDelete entry: uninstall must preserve timers and backups.
+

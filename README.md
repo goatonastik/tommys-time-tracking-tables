@@ -4,7 +4,7 @@ A Windows 11 desktop stopwatch workspace built with C#, WPF, and .NET 10.
 
 ## Run on Windows 11 (64-bit Intel/AMD)
 
-Download the installer from [GitHub Releases](https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.0-preview) and run **Tommys-Time-Tracking-Tables-Setup-0.7.0.exe** to install this preview for your Windows account. Local builds place it under `artifacts/installer`. Setup adds a Start menu shortcut and offers an optional desktop shortcut. The runtime is included, and administrator access is not required. Save and close the app before installing again. Uninstalling preserves saved data. This preview is unsigned, so Windows may show an unknown-publisher warning.
+Download the installer from [GitHub Releases](https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.1-preview) and run **Tommys-Time-Tracking-Tables-Setup-0.7.1.exe** to install this preview for your Windows account. Local builds place it under `artifacts/installer`. Setup adds a Start menu shortcut and offers an optional desktop shortcut. The runtime is included, and administrator access is not required. Save and close the app before installing again. Uninstalling preserves saved data. This preview is unsigned, so Windows may show an unknown-publisher warning.
 
 The same release also offers **Tommys-Time-Tracking-Tables-win-x64.zip** as a portable build. Extract it and run `TimersApp.exe`. It includes the runtime and uses the same local workspace data as the installer. Separate `.sha256` files are provided for both downloads.
 
@@ -54,13 +54,13 @@ Timer-name suggestions can be cleared together or individually. **Do not save na
 
 Startup sound is an app-wide preference saved on Apply; workspace Discard and workspace Reset to defaults do not undo it. Use its own Disable / reset control to clear it. Single-workspace portable backups do not include this global setting. Database snapshots retain its reference but do not embed managed asset files; retain the assets folder when moving the full database.
 
-On exit, Save keeps current changes; Discard restores the workspace from when you entered this workspace. Remember this decision is initially unchecked. Reset or archive preserves recorded history. Overall exported totals include all retained runs (including before Reset) and recorded days for each timer, even outside a date filter. The overall value repeats on each day row and should not be summed. Daily minutes sum measured running segments before rounding once to a stored tenth of a minute. Date range, timer selection and running-snapshot filters apply to daily rows; disabling running snapshots also excludes them from overall totals. Excel preserves segment details in comments; exceptionally busy day comments disclose details omitted to stay within Excel limits, with complete history available in the app. CSV contains the four fields with day separator rows. Merged calendar headings intentionally prevent ordinary whole-sheet sorting/filtering.
+On exit, Save keeps current changes; Discard restores the workspace from when you entered this workspace. Remember this decision is initially unchecked. Reset or archive preserves recorded history. Overall exported totals include all retained runs (including before Reset) and recorded days for each timer, even outside a date filter. The overall value repeats on each day row and should not be summed. Daily minutes sum measured running segments before rounding once to a stored tenth of a minute. Date range, timer selection and running-snapshot filters apply to daily rows; disabling running snapshots also excludes them from overall totals. Excel preserves all segment/day details in a second sheet using the same filters. Summary comments remain limited on very busy days; the second sheet retains every row. Original recorded names/descriptions are kept there, while the summary uses current names. CSV contains the four fields with day separator rows. Merged calendar headings intentionally prevent ordinary whole-sheet sorting/filtering.
 
 Development tests use `TIMERSAPP_DATA_DIR` to isolate their files under `artifacts/`. That environment variable is not required for normal use.
 
 ## Build and verification
 
-Run `./build.ps1` in PowerShell to build and run the 86-check verification suite. Run `./publish.ps1` to produce the self-contained Windows x64 folder and ZIP under `artifacts/release`. Both prefer the project-local .NET 10 SDK and otherwise use an installed .NET 10 SDK. A fresh checkout needs Windows and the .NET 10 SDK; generated files stay under ignored .tools and artifacts folders. Network access is needed when restoring missing packages.
+Run `./build.ps1` in PowerShell to build and run the 87-check verification suite. Run `./publish.ps1` to produce the self-contained Windows x64 folder and ZIP under `artifacts/release`. Both prefer the project-local .NET 10 SDK and otherwise use an installed .NET 10 SDK. A fresh checkout needs Windows and the .NET 10 SDK; generated files stay under ignored .tools and artifacts folders. Network access is needed when restoring missing packages.
 
 The suite covers independent timers, stopped/sleep gaps, duplicate starts, clock changes, reset/history preservation, name snapshots, rounding boundaries, crash recovery, date clipping, leap days, 23/25-hour daylight-saving days, active snapshots, atomic preferences, schema migration, damaged-database recovery, Excel totals/offsets, style inheritance/persistence, alerts/snooze, portable presets/backups, 50 active timers and offscreen WPF layout renders. The standalone app launches and exposes its controls through Windows accessibility. Accessible timer/readout names and dialog labels are checked offscreen; focus a timer and press Shift+F10 or the menu key to reach hidden controls. Live pointer interaction, audible playback, screen readers, mixed-DPI monitors and a clean Windows installation remain unverified.
 
@@ -82,5 +82,6 @@ The GitHub Actions workflow builds and tests on Windows, then uploads the portab
 ## Continuing development
 
 Read [START-HERE.md](START-HERE.md) for an account-independent handoff, architecture, decisions, known issues and release instructions.
+
 
 

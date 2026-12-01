@@ -198,7 +198,7 @@ Test("SQLite roundtrip, baseline isolation, and backup", () =>
 Test("Workbook contains one table and numeric exact durations", () =>
 {
     var path=Path.Combine(artifacts,"calendar.xlsx");ExcelExport.Write(path,reportWorkspace,new(null,null));using var book=new XLWorkbook(path);var sheet=book.Worksheet("Recorded time");
-    Equal(1,book.Worksheets.Count);Equal(TimeSpan.FromMinutes(20).Ticks,sheet.RowsUsed().Where(row=>row.Cell(2).DataType==XLDataType.Number).Sum(row=>(long)Math.Round(row.Cell(2).GetDouble()*TimeSpan.TicksPerMinute)));Equal("[hh]:mm:ss",sheet.Cell(4,1).Style.NumberFormat.Format);Equal(sheet.Column(3).Width*3,sheet.Column(4).Width);
+    Equal(2,book.Worksheets.Count);Equal(TimeSpan.FromMinutes(20).Ticks,sheet.RowsUsed().Where(row=>row.Cell(2).DataType==XLDataType.Number).Sum(row=>(long)Math.Round(row.Cell(2).GetDouble()*TimeSpan.TicksPerMinute)));Equal("[hh]:mm:ss",sheet.Cell(4,1).Style.NumberFormat.Format);Equal(sheet.Column(3).Width*3,sheet.Column(4).Width);
 });
 Test("Elapsed units roll up hidden units and never introduce months", () =>
 {
@@ -395,4 +395,5 @@ sealed class ManualClock : TimeProvider
     public void Advance(int seconds) { utc = utc.AddSeconds(seconds); timestamp += TimeSpan.FromSeconds(seconds).Ticks; }
     public void ShiftWallClock(int seconds) => utc = utc.AddSeconds(seconds);
 }
+
 

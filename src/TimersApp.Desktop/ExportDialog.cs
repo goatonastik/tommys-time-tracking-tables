@@ -50,7 +50,7 @@ internal static class ExportDialog
         System.Windows.Automation.AutomationProperties.SetName(list,"Select timers to export");
         range.Visibility = timers.Visibility = Visibility.Collapsed; d.Fields.Children.Add(range); d.Fields.Children.Add(timers);
         var running = d.Check("Include snapshots of currently running timers", true);
-        d.Label("Four columns: overall timer total (HH:MM:SS), daily total in minutes to one decimal, timer name and description. Rows are grouped by calendar month and day. Overall totals include recorded days outside the selected range; segment timestamps remain in workbook cell comments.");
+        d.Label("The first Excel sheet has overall timer time, daily minutes, name and description, grouped by calendar month/day. Segment details on the second sheet retain start/stop timestamps, status and IDs. Both sheets use the same filters; overall totals include days outside the selected range. CSV exports the four-column report only.");
         d.Actions(("Export…", () =>
         {
             try

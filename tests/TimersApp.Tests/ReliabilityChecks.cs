@@ -111,7 +111,7 @@ internal static class ReliabilityChecks
             var start = new DateTimeOffset(2025, 6, 5, 12, 30, 0, TimeSpan.FromHours(9)); t.Segments.Add(new Segment { Name = t.Name, Start = start, MeasuredThrough = start.AddMinutes(7), ElapsedTicks = TimeSpan.FromMinutes(7).Ticks });
             string path = Path.Combine(artifacts, "offsets.xlsx"); ExcelExport.Write(path, w, new(null, null)); using var book = new XLWorkbook(path); var detail = book.Worksheet("Recorded time");
             Equal(true, detail.Cell(4, 2).GetComment().Text.Contains("+09:00")); Equal(true, detail.Cell(4, 2).GetComment().Text.Contains("running snapshot")); Equal(false, detail.Cell(4, 3).HasFormula);Equal(7d,detail.Cell(4,2).GetDouble());
-            Equal(false, detail.RowsUsed().Any(row => row.Cell(3).GetString() == "Day total")); Equal(1, book.Worksheets.Count);
+            Equal(false, detail.RowsUsed().Any(row => row.Cell(3).GetString() == "Day total")); Equal(2, book.Worksheets.Count);
         });
         test("Multi-year export preserves every tick and clips consistently", () =>
         {
@@ -157,3 +157,4 @@ internal static class ReliabilityChecks
         });
     }
 }
+

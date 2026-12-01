@@ -58,7 +58,7 @@ internal static class Feedback2Checks
             var w=new Workspace{Name="Workbook check"};var t=new TimerRecord();w.Timers.Add(t);var start=new DateTimeOffset(2026,1,31,12,0,0,TimeSpan.Zero);
             for(int i=0;i<3;i++)t.Segments.Add(new Segment{Name="=A1",Description=string.Join("\n",Enumerable.Repeat(new string('W',90),4)),Start=start.AddMinutes(i*6),End=start.AddMinutes(i*6+5),ElapsedTicks=TimeSpan.FromMinutes(5).Ticks});
             t.Name="=A1";t.Description=t.Segments[0].Description;
-            string path=Path.Combine(artifacts,"notes2-export.xlsx");ExcelExport.Write(path,w,new(null,null));using var book=new XLWorkbook(path);var s=book.Worksheet("Recorded time");Equal(1,book.Worksheets.Count);Equal(4,s.ColumnsUsed().Count());Equal(4,s.RowsUsed().Count());Equal(s.Column(3).Width*3,s.Column(4).Width);Equal(15d,s.Cell(4,2).GetDouble());Equal("0.0",s.Cell(4,2).Style.NumberFormat.Format);Equal(false,s.Cell(4,3).HasFormula);Equal(XLAlignmentHorizontalValues.Center,s.Cell(1,4).Style.Alignment.Horizontal);if(s.Row(4).Height<=80)throw new Exception($"Wrapped row height {s.Row(4).Height}");Equal(1,s.PageSetup.PagesWide);
+            string path=Path.Combine(artifacts,"notes2-export.xlsx");ExcelExport.Write(path,w,new(null,null));using var book=new XLWorkbook(path);var s=book.Worksheet("Recorded time");Equal(2,book.Worksheets.Count);Equal(4,s.ColumnsUsed().Count());Equal(4,s.RowsUsed().Count());Equal(s.Column(3).Width*3,s.Column(4).Width);Equal(15d,s.Cell(4,2).GetDouble());Equal("0.0",s.Cell(4,2).Style.NumberFormat.Format);Equal(false,s.Cell(4,3).HasFormula);Equal(XLAlignmentHorizontalValues.Center,s.Cell(1,4).Style.Alignment.Horizontal);if(s.Row(4).Height<=80)throw new Exception($"Wrapped row height {s.Row(4).Height}");Equal(1,s.PageSetup.PagesWide);
         });
         test("WAV decoder and alert playback ownership need no media player",()=>
         {
@@ -140,4 +140,5 @@ internal static class Feedback2Checks
         public void Dispose(){State=PlaybackState.Stopped;reader?.Join();Disposed=true;if(FailDispose)throw new IOException("Device disconnected");}
     }
 }
+
 

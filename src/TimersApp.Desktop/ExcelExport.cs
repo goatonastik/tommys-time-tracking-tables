@@ -7,7 +7,7 @@ using System.Windows.Media;
 using TimersApp.Core;
 
 namespace TimersApp.Desktop;
-internal static class ExcelExport
+internal static partial class ExcelExport
 {
     internal static readonly string[] Headers = ["Total time", "Daily total (min)", "Timer name", "Timer description"];
     public static void Write(string path, Workspace workspace, ReportOptions options)
@@ -83,6 +83,7 @@ internal static class ExcelExport
         sheet.PageSetup.Margins.Top=sheet.PageSetup.Margins.Bottom=.5;
         sheet.PageSetup.PagesWide=1;sheet.PageSetup.PagesTall=0;
         sheet.PageSetup.SetRowsToRepeatAtTop(1,1);sheet.PageSetup.PrintAreas.Add(1,1,Math.Max(1,r-1),4);
+        AddSegmentDetails(book, rows);
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".xlsx";
         try { book.SaveAs(temporary); File.Move(temporary,path,true); } finally { if(File.Exists(temporary))File.Delete(temporary); }
     }

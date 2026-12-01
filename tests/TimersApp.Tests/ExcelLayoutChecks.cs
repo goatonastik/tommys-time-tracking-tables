@@ -53,6 +53,30 @@ internal static class ExcelLayoutChecks
             }
             finally{CultureInfo.CurrentCulture=old;}
         });
+        test("Second sheet retains filtered overnight portions, original metadata, offsets and running status",()=>
+        {
+            var w=new Workspace();var timer=new TimerRecord{Name="Current name",Description="Current description",Archived=true};w.Timers.Add(timer);var other=new TimerRecord{Name=timer.Name};w.Timers.Add(other);
+            var start=new DateTimeOffset(new DateTime(2026,1,31,23,59,0,DateTimeKind.Local));var day=DateOnly.FromDateTime(start.AddDays(1).DateTime);
+            timer.Segments.Add(new(){Id=Guid.Parse("abcdef01-0000-0000-0000-000000000001"),Name="=Recorded name",Description="Original description",Start=start,End=start.AddMinutes(2),ElapsedTicks=2*TimeSpan.TicksPerMinute,Recovered=true,ClockAdjusted=true});
+            timer.Segments.Add(new(){Id=Guid.Parse("abcdef01-0000-0000-0000-000000000002"),Name="Active name",Start=start.AddHours(2),MeasuredThrough=start.AddHours(2).AddSeconds(30),ElapsedTicks=30*TimeSpan.TicksPerSecond});
+            other.Segments.Add(new(){Start=start,End=start.AddMinutes(2),ElapsedTicks=2*TimeSpan.TicksPerMinute});
+            string path=Path.Combine(artifacts,"segment-detail-filters.xlsx");ExcelExport.Write(path,w,new(day,day,TimerIds:[timer.Id]));
+            using(var book=new XLWorkbook(path))
+            {
+                Check(book.Worksheets.Count==2&&book.Worksheet(1).Name=="Recorded time"&&book.Worksheet(2).Name=="Segment details","Expected summary followed by detail sheet");
+                var detail=book.Worksheet(2);Check(detail.ColumnsUsed().Count()==10&&detail.RowsUsed().Count()==3,"Timer/date filters must apply to detail rows");
+                Check(detail.Cell(2,1).GetTimeSpan()==TimeSpan.FromMinutes(1)&&detail.Cell(3,1).GetTimeSpan()==TimeSpan.FromSeconds(30),"Exact allocated durations missing");
+                Check(detail.Cell(2,2).GetDouble()==1.5&&detail.Cell(3,2).IsEmpty(),"Daily minutes must appear once per timer/day");
+                Check(detail.Cell(2,3).GetString()=="=Recorded name"&&!detail.Cell(2,3).HasFormula&&detail.Cell(2,4).GetString()=="Original description","Historical segment metadata must remain literal text");
+                Check(detail.Cell(2,6).GetDateTime()==start.DateTime&&detail.Cell(2,6).GetComment().Text==start.ToString("O"),"Original start timestamp/offset lost");
+                Check(detail.Cell(2,7).GetDateTime()==start.AddMinutes(2).DateTime&&detail.Cell(3,7).IsEmpty(),"Original stopped/running end timestamps lost");
+                Check(detail.Cell(2,8).GetString().Contains("partial segment")&&detail.Cell(2,8).GetString().Contains("recovered")&&detail.Cell(2,8).GetString().Contains("clock changed"),"Segment flags missing");
+                Check(detail.Cell(3,8).GetString().Contains("Running snapshot")&&detail.Cell(2,8).GetString().Contains("short ID collision"),"Running/collision status missing");
+                Check(detail.Cell(2,9).GetComment().Text.Contains(timer.Segments[0].Id.ToString("N"))&&detail.Cell(2,10).GetDateTime()==day.ToDateTime(TimeOnly.MinValue),"Full IDs or allocation day missing");
+            }
+            ExcelExport.Write(path,w,new(day,day,IncludeRunning:false,TimerIds:[timer.Id]));using(var book=new XLWorkbook(path))Check(book.Worksheet(2).RowsUsed().Count()==2&&book.Worksheet(2).Cell(2,2).GetDouble()==1,"Running filter must apply equally to both sheets");
+            string empty=Path.Combine(artifacts,"empty-two-sheets.xlsx");ExcelExport.Write(empty,new Workspace(),new(null,null));using(var book=new XLWorkbook(empty))Check(book.Worksheets.Count==2&&book.Worksheet(2).RowsUsed().Count()==1,"Empty export must retain both sheet headers");
+        });
         test("Busy timer-day comments stay within Excel limits and disclose omitted segment details",()=>
         {
             var w=new Workspace();var timer=new TimerRecord{Name="Busy day"};w.Timers.Add(timer);var start=new DateTimeOffset(new DateTime(2026,1,31,12,0,0,DateTimeKind.Local));
@@ -60,6 +84,7 @@ internal static class ExcelLayoutChecks
             string path=Path.Combine(artifacts,"busy-day.xlsx");ExcelExport.Write(path,w,new(null,null));using var book=new XLWorkbook(path);var cell=book.Worksheet(1).Cell(4,2);
             Check(cell.GetComment().Text.Length<32767&&cell.GetComment().Text.Contains("additional segment(s)"),"Oversized comment must disclose retained in-app details");
             Check(cell.GetDouble()==8.3,"Comment limiting must not alter totals");
+            Check(book.Worksheet("Segment details").RowsUsed().Count()==251,"Every segment must remain available on the second sheet despite summary comment limits");
         });
     }
 }

@@ -1,3 +1,8 @@
+# 0.7.1 follow-up — second Excel sheet
+
+2026-12-01: User requested the removed spreadsheet columns on a second sheet. Implemented Segment details, preserving the first four-column sheet unchanged. Both use the same date/timer/running filters; second-sheet metadata comes from recorded segments, with original start/stop timestamps, status, short/full IDs, exact allocation and calendar day. CSV remains summary only. All 87 checks pass. Read-only Claude review artifacts/claude-reviews/20261201-021028-584/review.md found no confirmed arithmetic, data-loss or filter-consistency defect. Packaged app 0.7.1.0 launched/responded/closed normally with isolated data and all 437 manifest hashes verified. Installer compilation passed. GitHub publication is next; the 0.7.0 publication below is historical. Native Excel visual validation and large-history performance remain unverified.
+
+---
 # Development and release status — 0.7.0
 
 Updated 2026-11-30. Read this before continuing from START-HERE. The source repository is now **public**; the user confirmed visibility and the app's unauthenticated GitHub release-feed/download test succeeded. **v0.7.0-preview is published** at https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.0-preview. Source commit 09551d4f3fbddaaad99140cb5f8c2d53855afca4 preserves both Git histories.
@@ -57,6 +62,8 @@ Final spreadsheet build: `artifacts/excel-release-build-verified.log`, 86 passed
 Final portable and installer packaging passed. `artifacts/release-0.7.0-smoke-final.json` records exact packaged executable 0.7.0.0 launch/respond/normal close with exit 0, timer data/asset preservation and all 437 manifest hashes verified. Network-enabled NuGet direct/transitive advisory query reported no listed vulnerable packages (`artifacts/release-0.7.0-audit.json`). Clean Windows 11 installation/upgrade, native Excel rendering, recovery escape UI and signing remain unverified/paused as described above. GitHub source and release publication completed. Windows CI passed: https://github.com/goatonastik/tommys-time-tracking-tables/actions/runs/46539206140. All five uploaded asset sizes/digests match local output. A fresh public ZIP download through the actual updater also matched SHA-256 `901CAB98247F15EA08903FD0CBE75DACF8713ECDD2324B0D49D65BA92A03F169` (`artifacts/release-0.7.0-public-download.json`). Installer SHA-256 `51982013A3EB4A26BD47A96ADB111ADB5A716CC6DCA8DB944229B0339C3EF6B4`.
 
 Verified local publication: `C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\0.7.0\`, including installer, portable ZIP, checksums, example workbook and the runnable `Portable` directory (437 manifest files verified). The source-root Start command now selects the newly published 0.7.0 folder. Signing remains paused and no installation over the user's normal app was performed.
+
+
 
 
 
