@@ -1,6 +1,6 @@
 # Behavior and user decisions
 
-This records intentional behavior at the 0.7.0 baseline (2026-11-30). Consult source, SPECIFICATION and original feedback if changing a contract.
+This records intentional behavior at the 0.7.1 baseline (2026-12-01). Consult source, SPECIFICATION and original feedback if changing a contract.
 
 - Multiple independently named count-up timers, optional descriptions and name suggestions. Only running segments contribute elapsed time; history exposes exact system timestamps and segment durations.
 - Optional workspace setting **Only allow one timer to run at once**, off by default. Starting another stops the previous at the same captured time. Enabling it while several run retains the most recently started. Sleep/recovery must obey it too.
@@ -24,4 +24,7 @@ This records intentional behavior at the 0.7.0 baseline (2026-11-30). Consult so
 The user has preferred Astra for planning and Sol Medium for implementation. This is a preference, not a requirement to stop work or a guarantee that those models exist in a future account. Claude provides independent read-only review through the project script; it must not implement changes or receive action tools. Verify reviewer claims before acting.
 
 Signing and Store submission remain paused. The user previously wanted trusted signing plus Store distribution, but identity/account setup and certificates remain unresolved. Do not resume paid setup or claim certification based on build/tests/Defender alone.
+
+
+- Excel sheet2 Segment details preserves every filtered segment/day portion and its recorded name/description, original start/stop, status, short/full IDs, exact ticks/offsets and allocation day. Daily minutes appear once per timer/day; filtering detail rows can hide that carrier row. CSV remains the four-column summary. Summary comment caps no longer remove the only in-workbook copy of detail rows.
 

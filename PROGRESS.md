@@ -1,3 +1,8 @@
+# 0.7.1 preview published — 2026-12-01
+
+Published https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.1-preview. The four-column first sheet is preserved; Segment details on sheet2 restores recorded metadata, exact segment/day durations, start/stop timestamps, status, IDs and allocated day under identical filters. CSV remains summary only. All87 checks and Windows CI46614388391 passed. Read-only Claude review20261201-021028-584 found no confirmed arithmetic, data-loss or filter-consistency defect. Exact packaged0.7.1.0 launched/responded/closed normally with isolated data; all437 manifest hashes verified. Uploaded assets and a fresh public updater download match local checksums. Source/asset evidence: docs/evidence/0.7.1-release.json. Verified OneDrive copy: C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\0.7.1. Signing remains paused; native Excel/clean Windows11/very large report performance remain unverified. Earlier entries are historical.
+
+---
 # 0.7.0 preview published — 2026-11-30
 
 Published https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.0-preview from source09551d4f3fbddaaad99140cb5f8c2d53855afca4. Both prior histories preserved; no force push. User supplied/confirmed the four-column report and resumed publication. Includes GitHub updater, decimal hours, appearance controls, PDF/PNG preview/export and calendar-day minutes. All86 checks pass; final Claude export review found no confirmed arithmetic/data-loss/medium defect. Windows CI46539206140 passed. Exact packaged0.7.0.0 launched/responded/closed normally with isolated data and437 manifest files verified. All5 uploaded asset sizes/digests verified; a public ZIP downloaded through actual updater code matched the local tested package. Installer SHA25651982013A3EB4A26BD47A96ADB111ADB5A716CC6DCA8DB944229B0339C3EF6B4; ZIP SHA256901CAB98247F15EA08903FD0CBE75DACF8713ECDD2324B0D49D65BA92A03F169. Verified copies under C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\0.7.0 (Portable contains runnable app). Signing/Store remain paused; clean Windows11 installation/upgrade and native Excel visual validation remain pending. Start at LOCAL-DEVELOPMENT-STATUS.md and docs/evidence/0.7.0-release.json. Earlier entries below are historical.
@@ -230,4 +235,5 @@ The 0.5.2 review initially failed with `ECONNREFUSED` despite active Claude Pro 
 # Account-independent project handoff
 
 2026-11-04: Added START-HERE and four development reference documents, preserved selected 0.5.3 release evidence, and marked superseded checkpoint entries historical. Documentation/source references checked; application code and release assets unchanged. No fresh app build or Claude code review was needed for this documentation-only update.
+
 
