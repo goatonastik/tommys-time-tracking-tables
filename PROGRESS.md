@@ -1,3 +1,8 @@
+# 0.7.2 published — update confirmation — 2026-12-07
+
+Published https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.2-preview. A successful check with no newer compatible release shows a themed white-text "You are up to date" popup with OK; Enter/Escape also dismiss. Failed checks/timeouts do not claim success. A live GitHub WPF harness verified popup text/color/OK/checking-dialog closure, and a forced HTTP timeout verified the error outcome. Keyboard dismissal is implemented and reviewed but not separately exercised. All87 automated checks and Windows CI47974125087 passed. Read-only Claude final review20261207-194916-830 found no confirmed correctness defect in the changed path. Packaged0.7.2.0 opened/responded/closed normally with isolated data; all437 manifest files verified. All5 GitHub asset sizes/digests match local files. Verified local copies: C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\0.7.2. Signing remains paused; existing two-click GitHub-only install flow is otherwise unchanged. The new no-update confirmation rule is saved in the global C:\Users\Laptop\.codex\AGENTS.md and project AGENTS.md for future programs. Release/source/hash evidence: docs/evidence/0.7.2-release.json. Earlier entries below are historical.
+
+---
 # 0.7.1 preview published — 2026-12-01
 
 Published https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.1-preview. The four-column first sheet is preserved; Segment details on sheet2 restores recorded metadata, exact segment/day durations, start/stop timestamps, status, IDs and allocated day under identical filters. CSV remains summary only. All87 checks and Windows CI46614388391 passed. Read-only Claude review20261201-021028-584 found no confirmed arithmetic, data-loss or filter-consistency defect. Exact packaged0.7.1.0 launched/responded/closed normally with isolated data; all437 manifest hashes verified. Uploaded assets and a fresh public updater download match local checksums. Source/asset evidence: docs/evidence/0.7.1-release.json. Verified OneDrive copy: C:\Users\Laptop\OneDrive\Codex Releases\Tommy's Time Tracking Tables\0.7.1. Signing remains paused; native Excel/clean Windows11/very large report performance remain unverified. Earlier entries are historical.
@@ -235,5 +240,6 @@ The 0.5.2 review initially failed with `ECONNREFUSED` despite active Claude Pro 
 # Account-independent project handoff
 
 2026-11-04: Added START-HERE and four development reference documents, preserved selected 0.5.3 release evidence, and marked superseded checkpoint entries historical. Documentation/source references checked; application code and release assets unchanged. No fresh app build or Claude code review was needed for this documentation-only update.
+
 
 

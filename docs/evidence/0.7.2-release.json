@@ -1,0 +1,53 @@
+{
+  "Draft": false,
+  "Tag": "v0.7.2-preview",
+  "Id": 473170937,
+  "TargetCommit": "f91f919071fc239212a09fb83f3aeef02dd5b329",
+  "Url": "https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.2-preview",
+  "Assets": [
+    {
+      "Name": "Tommys-Time-Tracking-Tables-Setup-0.7.2.exe",
+      "Size": 49466838,
+      "SHA256": "f757144b26d8898d0edfc032e43b4ccac579ad6d8703987b14e51412f079d61e"
+    },
+    {
+      "Name": "Tommys-Time-Tracking-Tables-Setup-0.7.2.exe.sha256",
+      "Size": 111,
+      "SHA256": "f8e078f8e0cd5dff6cbdd75472bfdfeffb47b543c587f10c06146d25c3055938"
+    },
+    {
+      "Name": "Tommys-Time-Tracking-Tables-win-x64.zip",
+      "Size": 69575416,
+      "SHA256": "283ed067df31691da04182c44cf581c9eb490ea845ddcd2ed5749b9780ca517e"
+    },
+    {
+      "Name": "Tommys-Time-Tracking-Tables-win-x64.zip.sha256",
+      "Size": 107,
+      "SHA256": "f6bc476ef094ede06e21b17bcc5864cf9d454b65a228ed23331b5ac028e96fa0"
+    },
+    {
+      "Name": "Tommys-Time-Tracking-Tables-Export-Example.xlsx",
+      "Size": 20676,
+      "SHA256": "0d316efab5fabd361b32c79dba89bc9d996553076ee15fa6d8acab2fadf85ea2"
+    }
+  ],
+  "CI": "https://github.com/goatonastik/tommys-time-tracking-tables/actions/runs/47974125087",
+  "TestsPassed": 87,
+  "PublishedOn": "2026-12-07",
+  "PackageSmoke": {
+    "ExitCode": 0,
+    "ClosedNormally": true,
+    "Responded": true,
+    "Version": "0.7.2.0",
+    "FixtureDataPreserved": true,
+    "ManifestFilesVerified": 437
+  },
+  "UpdateConfirmationSmoke": {
+    "OKDismissal": true,
+    "GlobalPreferenceSaved": true,
+    "ForcedTimeoutReportedWithoutConfirmation": true,
+    "CheckingDialogClosed": true,
+    "WhiteText": true,
+    "ExactMessage": "You are up to date"
+  }
+}

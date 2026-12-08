@@ -28,3 +28,6 @@ Signing and Store submission remain paused. The user previously wanted trusted s
 
 - Excel sheet2 Segment details preserves every filtered segment/day portion and its recorded name/description, original start/stop, status, short/full IDs, exact ticks/offsets and allocation day. Daily minutes appear once per timer/day; filtering detail rows can hide that carrier row. CSV remains the four-column summary. Summary comment caps no longer remove the only in-workbook copy of detail rows.
 
+
+- Update confirmation (0.7.2): after a successful check finds no newer compatible release, show a themed popup saying exactly You are up to date with OK; close the checking dialog after dismissal. Enter/Escape dismiss it too. A failed/timed-out check displays its failure, never a success confirmation. Closing the check mid-request suppresses late UI. This rule is also a shared user preference for future programs. The existing install flow and GitHub-only source remain accepted for this app.
+
