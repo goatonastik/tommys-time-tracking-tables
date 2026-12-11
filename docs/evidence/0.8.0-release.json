@@ -1,0 +1,116 @@
+{
+  "Local": {
+    "Assets": [
+      {
+        "SHA256": "87B04E240091179B7B0E5C8E6C17282222A1D4D7D4A41B2C23F739AF8231E19D",
+        "Name": "Tommys-Time-Tracking-Tables-Setup-0.8.0.exe",
+        "Size": 49492655
+      },
+      {
+        "SHA256": "F43F65DE62E1E03F2E65F793DE785056124BFD2D688C9338D8915B392C257300",
+        "Name": "Tommys-Time-Tracking-Tables-Setup-0.8.0.exe.sha256",
+        "Size": 111
+      },
+      {
+        "SHA256": "B1152638ACDE3EE4EB033AD5EAD9E9ABBE478F61AFA54B2C3F114A3C8594F9C6",
+        "Name": "Tommys-Time-Tracking-Tables-win-x64.zip",
+        "Size": 69593385
+      },
+      {
+        "SHA256": "2136524CDF174772D9F09428AFB2DBFCEC2154884D3B576145BA6E78C3257170",
+        "Name": "Tommys-Time-Tracking-Tables-win-x64.zip.sha256",
+        "Size": 107
+      },
+      {
+        "SHA256": "3CE0538C33D74B9B626C03F95A6EA94C8DA37BE119130598875B9FDB6E56FE99",
+        "Name": "Tommys-Time-Tracking-Tables-Word-Example.docx",
+        "Size": 12442
+      },
+      {
+        "SHA256": "0D316EFAB5FABD361B32C79DBA89BC9D996553076EE15FA6D8ACAB2FADF85EA2",
+        "Name": "Tommys-Time-Tracking-Tables-Export-Example.xlsx",
+        "Size": 20676
+      }
+    ],
+    "ManifestFiles": 437,
+    "Version": "0.8.0",
+    "Destination": "C:\\Users\\Laptop\\OneDrive\\Codex Releases\\Tommy's Time Tracking Tables\\0.8.0"
+  },
+  "Date": "2026-12-11",
+  "Word": {
+    "OriginalTemplateSHA256": "c664a92d41369b216501bcf6ac7016229b3b390a27b7549531b3181933b7c761",
+    "Renderer": "Native Microsoft Word PDF and bundled PDF.js",
+    "BoundaryBeforeFixPages": 4,
+    "DefaultImagesUnchangedBySpacerFix": true,
+    "Boundary21TimersTwoDaysPages": 2,
+    "Claude": [
+      "20261211-150250-555",
+      "20261211-150625-195"
+    ],
+    "Schema": "OpenXmlValidator Office2019",
+    "Limits": "Bundled LibreOffice missing; clean Windows 11 and arbitrary font/page-boundary combinations unverified. Fixed template, not arbitrary imported DOCX.",
+    "NinetyLineTwoDaysPages": 10,
+    "TwelveTimersTwoDaysPages": 2
+  },
+  "GitHub": {
+    "Id": 478899614,
+    "Draft": false,
+    "TargetCommit": "e08a6590b3e15236ec7cb1af9235ca875fdf6cc5",
+    "Tag": "v0.8.0-preview",
+    "Url": "https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.8.0-preview",
+    "Assets": [
+      {
+        "Name": "Tommys-Time-Tracking-Tables-Setup-0.8.0.exe",
+        "SHA256": "87b04e240091179b7b0e5c8e6c17282222a1d4d7d4a41b2c23f739af8231e19d",
+        "Size": 49492655
+      },
+      {
+        "Name": "Tommys-Time-Tracking-Tables-Setup-0.8.0.exe.sha256",
+        "SHA256": "f43f65de62e1e03f2e65f793de785056124bfd2d688c9338d8915b392c257300",
+        "Size": 111
+      },
+      {
+        "Name": "Tommys-Time-Tracking-Tables-win-x64.zip",
+        "SHA256": "b1152638acde3ee4eb033ad5ead9e9abbe478f61afa54b2c3f114a3c8594f9c6",
+        "Size": 69593385
+      },
+      {
+        "Name": "Tommys-Time-Tracking-Tables-win-x64.zip.sha256",
+        "SHA256": "2136524cdf174772d9f09428afb2dbfcec2154884d3b576145ba6e78c3257170",
+        "Size": 107
+      },
+      {
+        "Name": "Tommys-Time-Tracking-Tables-Export-Example.xlsx",
+        "SHA256": "0d316efab5fabd361b32c79dba89bc9d996553076ee15fa6d8acab2fadf85ea2",
+        "Size": 20676
+      },
+      {
+        "Name": "Tommys-Time-Tracking-Tables-Word-Example.docx",
+        "SHA256": "3ce0538c33d74b9b626c03f95a6ea94c8da37be119130598875b9fdb6e56fe99",
+        "Size": 12442
+      }
+    ],
+    "CI": "https://github.com/goatonastik/tommys-time-tracking-tables/actions/runs/48886035951"
+  },
+  "Version": "0.8.0",
+  "SourceCommit": "e08a6590b3e15236ec7cb1af9235ca875fdf6cc5",
+  "AutomatedChecks": {
+    "Passed": 90,
+    "Failed": 0
+  },
+  "PackagedSmoke": {
+    "ManifestFiles": 437,
+    "ExitCode": 0,
+    "Version": "0.8.0.0",
+    "Responded": true,
+    "Data": "C:\\TimersApp\\artifacts\\release-0.8.0-smoke-568c3bf76e7d47bdbd3c74167d3f6a5a",
+    "ClosedNormally": true
+  },
+  "PublicDownload": {
+    "Version": "0.8.0",
+    "Tag": "v0.8.0-preview",
+    "Bytes": 69593385,
+    "SHA256": "B1152638ACDE3EE4EB033AD5EAD9E9ABBE478F61AFA54B2C3F114A3C8594F9C6",
+    "Path": "C:\\TimersApp\\artifacts\\updater-smoke\\github-download-cb32aca296d54224b732d2e654602c68.zip"
+  }
+}
