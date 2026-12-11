@@ -11,7 +11,7 @@ internal static class GitHubUpdates
     internal const string Repository="goatonastik/tommys-time-tracking-tables";
     internal const string ZipName="Tommys-Time-Tracking-Tables-win-x64.zip";
     internal static readonly HttpClient Client=CreateClient();
-    private static HttpClient CreateClient(){var client=new HttpClient{Timeout=TimeSpan.FromMinutes(5)};client.DefaultRequestHeaders.UserAgent.ParseAdd("Tommys-Time-Tracking-Tables-Updater/0.7.2");client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));return client;}
+    private static HttpClient CreateClient(){var client=new HttpClient{Timeout=TimeSpan.FromMinutes(5)};client.DefaultRequestHeaders.UserAgent.ParseAdd("Tommys-Time-Tracking-Tables-Updater/0.8.0");client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));return client;}
     internal static Version? TagVersion(string tag)
     {
         var match=System.Text.RegularExpressions.Regex.Match(tag,@"^v?(\d+\.\d+\.\d+)(?:-preview(?:\.\d+)?)?$",System.Text.RegularExpressions.RegexOptions.CultureInvariant);

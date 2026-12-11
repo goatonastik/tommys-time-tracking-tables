@@ -83,10 +83,16 @@ internal static class AppearanceUpdateChecks
             Require(Tree(dialog).OfType<CheckBox>().Any(c=>c.Content?.ToString()?.Contains("Show minutes as a decimal")==true),"Decimal option present");
         }
         finally { dialog.Close(); }
+        host.Engine.Workspace.Settings.WordExportFont="Arial";host.Engine.Workspace.Settings.WordExportFontSize=14;
         var export=ExportDialog.Create(host);
         try
         {
             export.Show();export.UpdateLayout();
+            var resetWord=Tree(export).OfType<Button>().Single(b=>b.Content?.ToString()=="Reset Word to default");
+            Require(Tree(export).OfType<Button>().Any(b=>b.Content?.ToString()=="Export Word…"),"Word export action missing");
+            resetWord.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Require(host.Engine.Workspace.Settings.WordExportFont==""&&host.Engine.Workspace.Settings.WordExportFontSize==0,"Word reset must restore persisted defaults");
+            Require(Tree(export).OfType<ComboBox>().Any(c=>c.SelectedItem?.ToString()=="Template default"),"Word font UI did not reset");
             foreach(var option in Tree(export).OfType<RadioButton>().ToArray())
             {
                 option.IsChecked=true;export.UpdateLayout();TextColorChecks.AssertWhite(export);

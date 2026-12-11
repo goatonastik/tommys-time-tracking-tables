@@ -4,7 +4,7 @@ A Windows 11 desktop stopwatch workspace built with C#, WPF, and .NET 10.
 
 ## Run on Windows 11 (64-bit Intel/AMD)
 
-Download the installer from [GitHub Releases](https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.7.2-preview) and run **Tommys-Time-Tracking-Tables-Setup-0.7.2.exe** to install this preview for your Windows account. Local builds place it under `artifacts/installer`. Setup adds a Start menu shortcut and offers an optional desktop shortcut. The runtime is included, and administrator access is not required. Save and close the app before installing again. Uninstalling preserves saved data. This preview is unsigned, so Windows may show an unknown-publisher warning.
+Download the installer from [GitHub Releases](https://github.com/goatonastik/tommys-time-tracking-tables/releases/tag/v0.8.0-preview) and run **Tommys-Time-Tracking-Tables-Setup-0.8.0.exe** to install this preview for your Windows account. Local builds place it under `artifacts/installer`. Setup adds a Start menu shortcut and offers an optional desktop shortcut. The runtime is included, and administrator access is not required. Save and close the app before installing again. Uninstalling preserves saved data. This preview is unsigned, so Windows may show an unknown-publisher warning.
 
 The same release also offers **Tommys-Time-Tracking-Tables-win-x64.zip** as a portable build. Extract it and run `TimersApp.exe`. It includes the runtime and uses the same local workspace data as the installer. Separate `.sha256` files are provided for both downloads.
 
@@ -42,6 +42,7 @@ Application colors, native Windows color pickers, theme/image backgrounds and ed
 - Interval color/flashing/audio alerts, WAV/MP3 playback with bundled open-source decoders, local Windows sound choices, custom sounds, dismiss and snooze (alerts disabled by default). No Windows Media Player installation is needed.
 - SQLite autosave, a Saved overlay, an optional compact status bar (off by default), recovery choices and save/discard/cancel exit dialog with optional remembered decision.
 - Sleep/resume handling with sleep time excluded by default; backup browser, damaged-database recovery and portable backups containing image/audio assets.
+- Word (.docx) export matches the supplied Time Listings template: a centered daily title and three bordered columns for daily hours rounded to 0.1, current timer name and description. Letter paper, Times New Roman and original spacing/widths are retained. Each day starts a new page; long descriptions flow across pages with repeated column headers. Export filters apply. Optional Word font/size settings are saved per workspace; **Reset Word to default** immediately restores the original template formatting (even if the dialog is later cancelled). Neither Microsoft Word nor Excel is required to export.
 - Four-column Excel/CSV export: overall timer time (HH:MM:SS), daily minutes to one decimal, timer name and description. Calendar month/day headings; narrow numeric columns and a 1:3 name/description width split. Excel cell comments retain exact segment timestamps. Export all, Today, Date range or Custom timer selection. PDF/PNG export captures timer appearances with a grid preview, scaling, rows/columns, paper size and pagination.
 
 ## Data
@@ -60,7 +61,7 @@ Development tests use `TIMERSAPP_DATA_DIR` to isolate their files under `artifac
 
 ## Build and verification
 
-Run `./build.ps1` in PowerShell to build and run the 87-check verification suite. Run `./publish.ps1` to produce the self-contained Windows x64 folder and ZIP under `artifacts/release`. Both prefer the project-local .NET 10 SDK and otherwise use an installed .NET 10 SDK. A fresh checkout needs Windows and the .NET 10 SDK; generated files stay under ignored .tools and artifacts folders. Network access is needed when restoring missing packages.
+Run `./build.ps1` in PowerShell to build and run the 90-check verification suite. Run `./publish.ps1` to produce the self-contained Windows x64 folder and ZIP under `artifacts/release`. Both prefer the project-local .NET 10 SDK and otherwise use an installed .NET 10 SDK. A fresh checkout needs Windows and the .NET 10 SDK; generated files stay under ignored .tools and artifacts folders. Network access is needed when restoring missing packages.
 
 The suite covers independent timers, stopped/sleep gaps, duplicate starts, clock changes, reset/history preservation, name snapshots, rounding boundaries, crash recovery, date clipping, leap days, 23/25-hour daylight-saving days, active snapshots, atomic preferences, schema migration, damaged-database recovery, Excel totals/offsets, style inheritance/persistence, alerts/snooze, portable presets/backups, 50 active timers and offscreen WPF layout renders. The standalone app launches and exposes its controls through Windows accessibility. Accessible timer/readout names and dialog labels are checked offscreen; focus a timer and press Shift+F10 or the menu key to reach hidden controls. Live pointer interaction, audible playback, screen readers, mixed-DPI monitors and a clean Windows installation remain unverified.
 

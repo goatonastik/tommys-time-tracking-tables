@@ -50,19 +50,44 @@ internal static class ExportDialog
         System.Windows.Automation.AutomationProperties.SetName(list,"Select timers to export");
         range.Visibility = timers.Visibility = Visibility.Collapsed; d.Fields.Children.Add(range); d.Fields.Children.Add(timers);
         var running = d.Check("Include snapshots of currently running timers", true);
+        d.Label("Word formatting · defaults match your supplied Time Listings template. Word uses daily hours rounded to 0.1, with one dated table per day.");
+        d.Label("Word font (Template default preserves the original Times New Roman)");
+        var wordFont = d.Select(new[] { "Template default" }.Concat(Fonts.SystemFontFamilies.Select(f => f.Source).Append(host.Engine.Workspace.Settings.WordExportFont ?? "").Where(f => f.Length > 0).Distinct().OrderBy(f => f)),
+            string.IsNullOrEmpty(host.Engine.Workspace.Settings.WordExportFont) ? "Template default" : host.Engine.Workspace.Settings.WordExportFont);
+        d.Label("Word font size: 6–72 points, rounded to 0.5 (use a period). Blank uses the template's 12 / 11 point sizes.");
+        var wordSize = d.Text(host.Engine.Workspace.Settings.WordExportFontSize == 0 ? "" : host.Engine.Workspace.Settings.WordExportFontSize.ToString(CultureInfo.InvariantCulture));
+        var resetWord = new Button { Content = "Reset Word to default", Margin = new Thickness(0,8,0,8) };
+        d.Fields.Children.Add(resetWord);
+        resetWord.Click += (_,_) => { var settings = host.Engine.Workspace.Settings; bool changed = !string.IsNullOrEmpty(settings.WordExportFont) || settings.WordExportFontSize != 0; WordExport.Reset(settings); wordFont.SelectedItem = "Template default"; wordSize.Text = ""; if (changed) host.ExportSettingsChanged(); };
         d.Label("The first Excel sheet has overall timer time, daily minutes, name and description, grouped by calendar month/day. Segment details on the second sheet retain start/stop timestamps, status and IDs. Both sheets use the same filters; overall totals include days outside the selected range. CSV exports the four-column report only.");
-        d.Actions(("Export…", () =>
+        void Export(bool wordOnly)
         {
             try
             {
                 var options = Options(selected, DateOnly.FromDateTime(DateTime.Today), from.Text, through.Text, list.SelectedItems.Cast<Choice>().Select(t => t.Id).ToArray(), running.IsChecked == true);
                 string name = string.Concat(host.Engine.Workspace.Name.Select(c => System.IO.Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-                var save = new SaveFileDialog { Filter = "Excel workbook (*.xlsx)|*.xlsx|CSV table (*.csv)|*.csv", FileName = $"{name}-{DateTime.Now.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture)}.xlsx" };
+                var save = new SaveFileDialog { Filter = wordOnly ? "Word document (*.docx)|*.docx" : "Excel workbook (*.xlsx)|*.xlsx|CSV table (*.csv)|*.csv|Word document (*.docx)|*.docx", FileName = $"{name}-{DateTime.Now.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture)}" + (wordOnly ? ".docx" : ".xlsx") };
                 if (save.ShowDialog(d) != true) return;
-                host.Engine.Checkpoint(); ExcelExport.Write(save.FileName, host.Engine.Workspace, options); d.DialogResult = true;
+                if (wordOnly && !System.IO.Path.GetExtension(save.FileName).Equals(".docx",StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Use a .docx filename for Word export.");
+                host.Engine.Checkpoint();
+                if (System.IO.Path.GetExtension(save.FileName).Equals(".docx",StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!double.TryParse(wordSize.Text.Trim().Length == 0 ? "0" : wordSize.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double points) || !double.IsFinite(points) || (points != 0 && (points < 6 || points > 72)))
+                        throw new ArgumentException("Word font size must be 6–72 points, or blank for the template default.");
+                    var settings = host.Engine.Workspace.Settings;
+                    string previousFont = settings.WordExportFont ?? ""; double previousSize = settings.WordExportFontSize;
+                    settings.WordExportFont = wordFont.SelectedItem is string font && font != "Template default" ? font : ""; settings.WordExportFontSize = points;
+                    try { WordExport.Write(save.FileName, host.Engine.Workspace, options); }
+                    catch { settings.WordExportFont = previousFont; settings.WordExportFontSize = previousSize; throw; }
+                    if (previousFont != settings.WordExportFont || previousSize != settings.WordExportFontSize) host.ExportSettingsChanged();
+                }
+                else ExcelExport.Write(save.FileName, host.Engine.Workspace, options);
+                d.DialogResult = true;
             }
             catch (Exception ex) { MessageBox.Show(d, ex.Message, "Could not export"); }
-        }), ("Cancel", () => d.Close()));
+        }
+        d.Actions(("Export Word…", () => Export(true)), ("Export…", () => Export(false)), ("Cancel", () => d.Close()));
         return d;
     }
     private sealed record Choice(Guid Id, string Name) { public override string ToString() => Name; }

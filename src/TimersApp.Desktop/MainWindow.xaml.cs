@@ -139,6 +139,7 @@ public partial class MainWindow : Window
         UpdateGridColumns(); QueueLayout();
         EmptyState.Visibility = Cards.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+    internal void ExportSettingsChanged() => Changed(false);
     private void Changed(bool render = true)
     {
         if(scratchWorkspace)scratchHasEdits=true;

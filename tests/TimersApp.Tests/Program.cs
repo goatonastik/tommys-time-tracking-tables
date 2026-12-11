@@ -253,7 +253,7 @@ Test("One-shot alerts do not rearm after dismiss", () =>
 });
 UpdaterChecks.Run(Test, artifacts);ReliabilityChecks.Run(Test, artifacts);
 FeedbackChecks.Run(Test, artifacts);
-Feedback2Checks.Run(Test, artifacts);ExcelLayoutChecks.Run(Test, artifacts);
+Feedback2Checks.Run(Test, artifacts);ExcelLayoutChecks.Run(Test, artifacts);WordExportChecks.Run(Test, artifacts);
 Feedback3Checks.Run(Test, artifacts);
 Feedback4Checks.Run(Test, artifacts);
 Test("Render workspace with three independent timer cards", () =>

@@ -21,6 +21,8 @@ public sealed class Workspace
 
 public sealed class AppSettings
 {
+    public string WordExportFont { get; set; } = "";
+    public double WordExportFontSize { get; set; }
     public bool ShowDecimalHours { get; set; } = true;
     public int DecimalPlaces { get; set; } = 1;
     public ApplicationColors Colors { get; set; } = new();
